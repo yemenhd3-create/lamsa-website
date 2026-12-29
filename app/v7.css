@@ -41,9 +41,9 @@
 @media(min-width:760px){.foot2 .fwrap{grid-template-columns:1.2fr 1.4fr 1fr 1fr}.foot2 .fbrand,.foot2 .fcard{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.story2 .bars i{animation:none}.story2 .scene,.story2 li{transition:none}}
 
-.top .logo .tag2{font-size:12px;font-weight:700;color:var(--acc2)}
-html:not([lang=ar]) .top .logo .tag2{font-size:11px}
-@media(max-width:360px){.top .logo .tag2,html:not([lang=ar]) .top .logo .tag2{font-size:10px}}
+.top .logo span{font-size:13px}
+html:not([lang=ar]) .top .logo span{font-size:11.5px}
+@media(max-width:360px){.top .logo span,html:not([lang=ar]) .top .logo span{font-size:10px}}
 .plans .price{display:block;font-style:normal;font-weight:700;color:var(--acc2);margin:4px 0}
 .plans .feat{white-space:pre-line}
 .acct{font-size:18px;font-weight:700;user-select:all;overflow-wrap:anywhere}

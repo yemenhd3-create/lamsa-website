@@ -126,7 +126,7 @@ async function removeCustomer(db,id){await db.batch([db.prepare('UPDATE orders S
 // Website assistant: Workers AI free allocation. Conversations are never stored.
 const MODELS=['@cf/google/gemma-4-26b-a4b-it','@cf/qwen/qwen3-30b-a3b-fp8','@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
 const FACTS=`لمسة (Lamsa): وكالة تسويق محلية برؤية عالمية، في التربة، تعز، اليمن، وتخدم عن بُعد.
-صاحبها مروان أحمد، يعمل في التسويق والتصميم منذ 2018.
+صاحبها مروان أحمد، يعمل في التسويق والتصميم منذ 2015.
 الخدمات: التصاميم والهوية، الفيديو الترويجي، الإعلان الصوتي، كتابة نصوص الإعلان، خطة النشر، واتساب ومتجر.
 طريقة العمل: ندرس البضاعة والزبون، نخطط للنشر، ننفذ بعد موافقة العميل، ثم نطلق في الوقت المناسب.
 مبادئنا: لا ننشر قبل موافقة العميل، لا نضمن المبيعات، التكلفة تُعرف قبل أي التزام.

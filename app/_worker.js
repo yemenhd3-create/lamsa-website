@@ -106,14 +106,15 @@ async function api(req,env,path,ctx){
   if(m!=='GET'){
     const o=req.headers.get('origin');if(o!==new URL(req.url).origin)return J({error:'origin'},403);
     if(Number(req.headers.get('content-length')||0)>8000)return J({error:'large'},413);
-    try{body=await req.json()}catch{return J({error:'json'},400)}
+    const raw=await req.text();if(enc.encode(raw).length>8000)return J({error:'large'},413);
+    try{body=JSON.parse(raw)}catch{return J({error:'json'},400)}
     if(!body||typeof body!=='object')return J({error:'json'},400);
   }
   const ip=await sha('lamsa|'+(req.headers.get('cf-connecting-ip')||'local'));
   if(path==='public'&&m==='GET'){
     const works=(await db.prepare('SELECT vid,short,name,label,cat FROM works ORDER BY created').all()).results;
     const hidden=(await db.prepare('SELECT vid FROM hidden').all()).results.map(r=>r.vid);
-    return J({works,hidden,notice:(await get(db,'notice'))||'',assistant:(await get(db,'assistant'))!=='off'});
+    return J({works,hidden,notice:(await get(db,'notice'))||'',assistant:(await get(db,'assistant'))!=='off',theme:await theme(db)});
   }
   if(path==='orders'&&m==='POST'){
     if(body.website)return J({ok:true});
@@ -148,7 +149,7 @@ async function api(req,env,path,ctx){
   const sid=await session(db,req);
   if(!path.startsWith('admin/'))return J({error:'not found'},404);
   if(!sid)return J({error:'auth'},401);
-  if(path==='admin/logout'&&m==='POST'){await db.prepare('DELETE FROM sessions WHERE h=?').bind(sid).run();return J({ok:true});}
+  if(path==='admin/logout'&&m==='POST'){await db.prepare('DELETE FROM sessions WHERE h=?').bind(sid).run();return J({ok:true},200,{'set-cookie':'__Host-lamsa=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0'});}
   if(path==='admin/password'&&m==='POST'){
     if(!(await check(body.current)))return J({error:'wrong'},401);if(!strong(body.next))return J({error:'weak'},400);
     await save(body.next);await db.prepare('DELETE FROM sessions').run();return start(db);
@@ -187,13 +188,32 @@ async function api(req,env,path,ctx){
     if(m==='DELETE'){await db.prepare('DELETE FROM subs WHERE endpoint=?').bind(String(body.endpoint)).run();return J({ok:true});}
   }
   if(path==='admin/push-test'&&m==='POST')return J({sent:await notify(db,new URL(req.url).origin)});
+  if(path==='admin/theme'&&m==='POST'){if(!THEMES.includes(body.theme))return J({error:'fields'},400);await put(db,'theme',body.theme);return J({ok:true});}
   if(path==='admin/notice'&&m==='POST'){await put(db,'notice',clean(body.notice,200));return J({ok:true});}
   return J({error:'not found'},404);
+}
+// The two looks of the site. The manager picks one; ?theme= shows either without saving it.
+const THEMES=['dark','cream'];
+const theme=async db=>{const t=await get(db,'theme');return THEMES.includes(t)?t:'dark'};
+async function page(req,env,u){
+  const fresh=new Request(req);fresh.headers.delete('if-none-match');fresh.headers.delete('if-modified-since');
+  const r=await env.ASSETS.fetch((req.headers.get('accept')||'').includes('text/html')?fresh:req);
+  if(!(r.headers.get('content-type')||'').includes('text/html'))return r;
+  let t=u.searchParams.get('theme');
+  if(!THEMES.includes(t)){try{t=env.DB?await theme(env.DB):'dark'}catch{t='dark'}}
+  const h=new Headers(r.headers);h.delete('etag');h.set('cache-control','no-store');
+  const out=new Response(r.body,{status:r.status,headers:h});
+  if(t!=='cream')return out;
+  return new HTMLRewriter()
+    .on('html',{element(e){e.setAttribute('data-theme','cream')}})
+    .on('meta[name="theme-color"]',{element(e){e.setAttribute('content','#f6f0e6')}})
+    .on('img[src$="logo-light.webp"]',{element(e){e.setAttribute('src',e.getAttribute('src').replace('logo-light','logo-dark'))}})
+    .transform(out);
 }
 export default{async fetch(req,env,ctx){
   const u=new URL(req.url);
   if(u.pathname.startsWith('/api/')){try{return await api(req,env,u.pathname.slice(5),ctx)}catch(e){console.log(e.stack);return J({error:'server'},500)}}
-  const r=await env.ASSETS.fetch(req);
+  const r=await page(req,env,u);
   if(u.pathname.startsWith('/admin')){const h=new Headers(r.headers);h.set('x-frame-options','DENY');h.set('x-robots-tag','noindex, nofollow');h.set('referrer-policy','no-referrer');
     h.set('content-security-policy',"default-src 'self'; img-src 'self' https://i.ytimg.com; style-src 'self'; script-src 'self'; frame-ancestors 'none'");return new Response(r.body,{status:r.status,headers:h});}
   return r;

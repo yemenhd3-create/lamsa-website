@@ -54,8 +54,9 @@ $('#pushOn').onclick=async()=>{try{if(await Notification.requestPermission()!=='
  const{key}=await api('admin/push');await navigator.serviceWorker.register('/sw.js');const r=await navigator.serviceWorker.ready;
  const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key8(key)});await api('admin/push','POST',{endpoint:s.endpoint});say('فُعّلت الإشعارات.');pushState()}catch(e){say('تعذر تفعيل الإشعارات على هذا الجهاز.')}};
 $('#pushTest').onclick=async()=>{const j=await api('admin/push-test','POST',{});say(j.sent?'أُرسل إشعار تجريبي.':'لا يوجد جهاز مفعّل.')};
-async function loadSet(){pushState().catch(()=>{});$('#noticeF').notice.value=(await api('public')).notice;const a=await api('admin/assistant');const f=$('#botF');f.on.checked=a.on;f.info.value=a.info}
+async function loadSet(){pushState().catch(()=>{});const pub=await api('public');$('#noticeF').notice.value=pub.notice;$('#themeF').theme.value=pub.theme;const a=await api('admin/assistant');const f=$('#botF');f.on.checked=a.on;f.info.value=a.info}
 $('#botF').onsubmit=async e=>{e.preventDefault();await api('admin/assistant','POST',{on:e.target.on.checked,info:e.target.info.value});say('تم حفظ إعدادات المساعد.')};
+$('#themeF').onsubmit=async e=>{e.preventDefault();await api('admin/theme','POST',{theme:e.target.theme.value});say('تغير شكل الموقع. حدّث صفحة الموقع لتراه.')};
 $('#noticeF').onsubmit=async e=>{e.preventDefault();await api('admin/notice','POST',{notice:e.target.notice.value});say('تم الحفظ.')};
 $('#passF').onsubmit=async e=>{e.preventDefault();await api('admin/password','POST',{current:e.target.current.value,next:e.target.next.value});e.target.reset();say('تغيرت كلمة السر.')};
 boot().catch(()=>say('تعذر الاتصال بالخادم.'));})();

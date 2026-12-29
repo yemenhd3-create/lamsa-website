@@ -1,0 +1,64 @@
+/* Second look, chosen from the admin panel: beige and dark gold. Colours only, same layout as the dark look. */
+html[data-theme=cream]{--bg:#F6F0E6;--card:#FFFDF9;--line:#E3D7C5;--ink:#2A1D15;--muted:#6B5848;--acc:#8C621B;--acc2:#77520F;--on:#FFFDF9;color-scheme:light}
+html[data-theme=cream],html[data-theme=cream] body,html[data-theme=cream] #app{background:#F6F0E6!important}
+html[data-theme=cream] :is(h1,h2,h3){text-shadow:none}
+html[data-theme=cream][lang=ar] body,html[data-theme=cream][lang=ar] :is(.sub,.lead,.matrix-prose,.acc p,.steps p,.cap small,.cap p,.fine,footer){color:#4A3829}
+html[data-theme=cream] .chat .cap p{color:#4A3829}
+html[data-theme=cream][lang=ar] .cap .sample-label{color:var(--acc2)}
+html[data-theme=cream] .top{background:rgba(246,240,230,.94)}
+html[data-theme=cream] .langs{border-color:var(--line)}
+html[data-theme=cream] .langs a{background:#FFFDF9;border-color:#D9C8AC;color:#4A3829;box-shadow:none}
+html[data-theme=cream] .langs a[aria-current]{background:#8C621B;border-color:#8C621B;color:#FFFDF9;box-shadow:none}
+html[data-theme=cream] .tint{background:#EFE6D6;border-color:var(--line)}
+html[data-theme=cream] :is(.dark,.cta){background:radial-gradient(120% 90% at 50% 100%,#E2CDA3,#EFE5D1 60%,var(--bg))}
+html[data-theme=cream] .hero{background:radial-gradient(90% 55% at 50% 0,#EBDCBA,transparent 70%)}
+/* calm gold labels instead of the glowing green ones */
+html[data-theme=cream] :is(.kick,.pill){color:var(--acc2);border-color:#D6BF8F;background:#FBF4E4;animation:none;box-shadow:none}
+html[data-theme=cream] :is(.kick,.pill)::before{background:#B8862D;box-shadow:none;animation:none}
+html[data-theme=cream] .btn.wa{box-shadow:0 8px 22px rgba(140,98,27,.25)}
+html[data-theme=cream] .btn.line{color:var(--ink);border-color:#BFA77F}
+/* flat send buttons instead of the raised ones */
+html[data-theme=cream] :is(.pick .send,.ask button.btn,.ask .btn){background:#8C621B;border-color:#8C621B;color:#FFFDF9;box-shadow:0 6px 16px rgba(74,47,20,.2)}
+html[data-theme=cream] .phone{border-color:#2A1D15;box-shadow:0 24px 50px rgba(74,47,20,.28)}
+html[data-theme=cream] .chips button{background:#FFFDF9;color:var(--ink)}
+html[data-theme=cream] .chips button[aria-pressed=true]{background:#F3E6C6;color:#5C3F0B;border-color:var(--acc)}
+html[data-theme=cream] .preview{border-color:#CDB992}
+html[data-theme=cream] .preview.on{border-color:#B8862D}
+html[data-theme=cream] .art{background:linear-gradient(160deg,#F2E6CC,#FBF6EC)}
+html[data-theme=cream] .fan .art::before{background:radial-gradient(closest-side,rgba(184,134,45,.3),rgba(184,134,45,.08) 60%,transparent)}
+html[data-theme=cream] .fan .art::after{background:radial-gradient(closest-side,rgba(74,47,20,.35),transparent)}
+html[data-theme=cream] .fan img{box-shadow:0 14px 24px rgba(74,47,20,.3),0 0 0 1px rgba(74,47,20,.12)}
+html[data-theme=cream] .plan i{background:#E6D8BD}
+html[data-theme=cream] .plan i.on{background:var(--acc)}
+html[data-theme=cream] :is(.cmp,blockquote){border-color:#CDB27A}
+html[data-theme=cream] :is(.ask input,.ask textarea){background:#FFFDF9;border-color:#CDB992;box-shadow:inset 0 2px 5px rgba(74,47,20,.08)}
+html[data-theme=cream] :is(.ask input,.ask textarea):focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(184,134,45,.25)}
+html[data-theme=cream] .steps{--c:#B8862D}
+html[data-theme=cream] .steps li:nth-child(1){--c:#B8862D}
+html[data-theme=cream] .steps li:nth-child(2){--c:#96701F}
+html[data-theme=cream] .steps li:nth-child(3){--c:#75501A}
+html[data-theme=cream] .steps li:nth-child(4){--c:#533719}
+html[data-theme=cream] .steps li::before{opacity:.45}
+html[data-theme=cream] :is(.steps b,.step-head b){background:var(--c);border-color:var(--c);color:#FFFDF9}
+html[data-theme=cream] .steps.thread .is-lit{animation:none}
+html[data-theme=cream] .dock{background:rgba(255,253,249,.96)}
+html[data-theme=cream] .agency-home .hero h1{color:#2A1D15}
+html[data-theme=cream] .agency-home .hero h1 em{color:#8C621B;background:none;filter:none;text-shadow:none}
+html[data-theme=cream] .hero-enter em[data-shimmer]::after{color:#C8982F}
+html[data-theme=cream] .agency-home .hero p.sub{color:#4A3829}
+html[data-theme=cream] .icon-box{background:linear-gradient(145deg,#F7ECD2,#FFFDF9 68%);border-color:rgba(140,98,27,.35);color:#8C621B}
+html[data-theme=cream] :is(.icon-section .glyph,.menu summary>.glyph,.disclosure summary .glyph){color:#4A2F14}
+html[data-theme=cream] .wa-link.btn .glyph{color:#fff}
+html[data-theme=cream] .wa-link.more .glyph{color:#128c4a}
+html[data-theme=cream] .grip{background:#FFFDF9;color:#4A2F14;border-color:#8C621B}
+html[data-theme=cream] :is(.tile,.cards>figure):is(:hover,:active,:focus-within,.touched){box-shadow:0 6px 18px rgba(140,98,27,.22);border-color:#B8862D}
+html[data-theme=cream] .acc details{background:#FFFDF9;border-color:var(--line);box-shadow:0 6px 14px rgba(74,47,20,.08)}
+html[data-theme=cream] .acc details[open]>summary{background:#F5EBD5;border-color:var(--line)}
+html[data-theme=cream] .acc summary b{border-color:rgba(140,98,27,.4)}
+html[data-theme=cream] .tile .cap{background:#FBF5E9;border-color:var(--line)}
+html[data-theme=cream] .real .shot{background:#EFE6D6}
+html[data-theme=cream] .pf-tabs .lang[aria-current]{color:#5C3F0B;border-color:#B8862D;background:#F3E6C6}
+html[data-theme=cream] .notice{background:#8C621B;color:#FFFDF9}
+html[data-theme=cream] .danger{color:#A3321F}
+html[data-theme=cream] .botbtn{box-shadow:0 6px 18px rgba(74,47,20,.22)}
+html[data-theme=cream] .ofrm :is(input,select,textarea){background:#FFFDF9;border-color:#CDB992}

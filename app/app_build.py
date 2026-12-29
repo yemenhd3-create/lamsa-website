@@ -22,13 +22,24 @@ def run(out):
     sm=open(out+'/sitemap.xml').read()
     open(out+'/sitemap.xml','w').write(sm.replace('</urlset>',''.join(f'<url><loc>{base}/{u}</loc></url>' for u in new)+'</urlset>'))
     shutil.copy('app/media/w-shein.webp',out+'/media/w-shein.webp')
+    logo=Image.open(out+'/media/logo-light.webp').convert('RGBA')
+    dark=Image.new('RGBA',logo.size,(42,29,21,0)); dark.putalpha(logo.getchannel('A')); dark.save(out+'/media/logo-dark.webp',lossless=True)
+    open(out+'/site.css','a').write(open('app/cream.css').read())
     for p in glob.glob(out+'/*.html')+glob.glob(out+'/lang/*.html'):
         if p.endswith('admin.html'): continue
         h=open(p).read()
+        if '/live.js' not in h: h=h.replace('</body>','<script src="/live.js"></script>\n</body>')
+        h=finish(h,p[len(out)+1:-5],base)
         if 'panel.css' not in h: h=h.replace('</head>','<link rel="stylesheet" href="/panel.css">\n</head>')
         open(p,'w').write(h.replace('</body>','<script src="/chat.js"></script>\n</body>'))
 
-import html as H, json, sys
+import html as H, json, sys, os
+from PIL import Image
+def finish(h,key,base):
+    # every page needs one main heading; keep the look of the h2 it replaces
+    if '<h1' not in h:
+        h=re.sub(r'<h2([^>]*)>(.*?)</h2>',lambda m:f'<h1{m[1]} data-h2>{m[2]}</h1>',h,count=1,flags=re.S)
+    return h
 sys.path.insert(0,'app'); from i18n import ORDER,COMPANIES,SERVICES
 def page(base,lang,name,title,main,extra_js=''):
     h=base
@@ -37,7 +48,11 @@ def page(base,lang,name,title,main,extra_js=''):
     h=h[:a]+main+h[b:]
     h=re.sub(r'<title>.*?</title>',f'<title>{H.escape(title)}</title>',h)
     h=h.replace(' aria-current=page','')
-    h=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:(title|url|description)"[^>]*>\n?|<meta name="description"[^>]*>\n?|<script type="application/ld\+json">.*?</script>\n?','',h,flags=re.S)
+    h=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:(title|url|description)"[^>]*>\n?|<meta name="description"[^>]*>\n?','',h,flags=re.S)
+    first=re.search(r'<h2[^>]*>(.*?)</h2>',main,re.S); about=re.search(r'</h2><p>(.*?)</p>',main,re.S)
+    desc=H.escape(re.sub(r'<[^>]+>','',about[1] if about else first[1]),quote=True); site=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+    url=f"{site}/{name.split('/',1)[1][:-5]}"; t=H.escape(title,quote=True)
+    h=h.replace('</title>',f'</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url}">\n<meta property="og:title" content="{t}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{url}">',1)
     if extra_js: h=h.replace('</body>',extra_js+'\n</body>')
     open(name,'w').write(h)
 def pages(out):
@@ -46,7 +61,6 @@ def pages(out):
         base=open(out+('/contact.html' if ar else f'/lang/{lang}.html')).read()
         if not ar:
             base=base.replace('href="#',f'href="{lang}.html#')
-            base=re.sub(r'<script src="/live\.js"></script>\n?','',base)
         order_url='order.html' if ar else f'order-{lang}.html'
         comp_url='companies.html' if ar else f'companies-{lang}.html'
         d=out if ar else out+'/lang'

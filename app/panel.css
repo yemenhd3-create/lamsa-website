@@ -58,3 +58,10 @@ dialog.bot::backdrop{background:rgba(0,0,0,.6)}
 .olist li{background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:14px;padding:12px 14px}
 .olist b{display:block}
 @media(max-width:759px){.dock .btn{font-size:13px!important;padding-inline:9px!important}.dock .botbtn{font-size:13px}.dock .wa-link{gap:5px}}
+.adm a.mini{display:inline-flex;align-items:center;text-decoration:none}
+h1[data-h2]{font-size:clamp(26px,7vw,40px);margin:8px 0 22px}
+section:not(.hero)>h1[data-h2]{margin-top:11px;margin-bottom:14px;text-wrap:balance}
+html[lang=ar] h1[data-h2]{line-height:1.65}
+@media(max-width:360px){h1[data-h2]{font-size:24px}}
+@media(max-width:759px){body:has(>.botbtn) footer{padding-bottom:96px}}
+@media(max-width:759px){body:not(:has(.dock))>.botbtn{bottom:calc(16px + env(safe-area-inset-bottom))}}

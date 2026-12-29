@@ -24,6 +24,11 @@
 <button class="go">أضف للموقع</button></form>
 <div id="works" class="wlist"></div></section>
 <section id="t-set" hidden>
+<form id="themeF" class="box"><h3>شكل الموقع</h3><p>نفس التصميم والترتيب بنمطين من الألوان. الحفظ يغيّره لكل الزوار.</p>
+<label class="chk"><input type="radio" name="theme" value="dark"> الداكن (الحالي)</label>
+<label class="chk"><input type="radio" name="theme" value="cream"> البيج والذهبي</label>
+<div class="row"><a class="mini" href="/?theme=dark" target="_blank">معاينة الداكن</a><a class="mini" href="/?theme=cream" target="_blank">معاينة البيج</a></div>
+<button class="go">حفظ الشكل</button></form>
 <form id="noticeF" class="box"><h3>شريط الإعلان أعلى الموقع</h3><label>النص (اتركه فارغاً لإخفائه)<input name="notice" maxlength="200"></label><button class="go">حفظ</button></form>
 <div class="box"><h3>إشعار الطلبات الجديدة</h3><p id="pushState"></p><button type="button" class="go" id="pushOn">فعّل الإشعارات على هذا الجهاز</button><button type="button" class="mini" id="pushTest">أرسل إشعاراً تجريبياً</button></div>
 <form id="botF" class="box"><h3>المساعد الذكي</h3><label class="chk"><input type="checkbox" name="on"> يظهر للزوار</label><label>معلومات يعرفها المساعد (أسعار، أوقات العمل، عروض). يقولها للزوار كما هي.<textarea name="info" rows="5" maxlength="1500"></textarea></label><button class="go">حفظ</button></form>

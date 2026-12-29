@@ -9,7 +9,7 @@ fetch('/api/public').then(r=>r.ok?r.json():null).then(d=>{if(!d?.assistant)retur
 const b=el('button','botbtn','💬 '+open);b.type='button';
 const dg=el('dialog','bot'),head=el('header'),x=el('button','x',close),log=el('div','log'),nav=el('nav'),form=el('form'),inp=el('input'),go=el('button','go',send);
 dg.setAttribute('aria-label',title);x.type='button';head.append(el('b','',title),x);log.setAttribute('aria-live','polite');
-const a1=el('a','',order);a1.href='/order';const a2=el('a','',wa);a2.href='https://wa.me/967770976559';a2.target='_blank';a2.rel='noopener';nav.append(a1,a2);
+const a1=el('a','',order);a1.href=lang==='ar'?'/order':'/lang/order-'+lang;const a2=el('a','',wa);a2.href='https://wa.me/967770976559';a2.target='_blank';a2.rel='noopener';nav.append(a1,a2);
 inp.maxLength=500;inp.placeholder=ph;inp.setAttribute('aria-label',ph);form.append(inp,go);dg.append(head,log,nav,form,el('small','',note));const dock=document.querySelector('.dock');if(dock&&!dock.classList.contains('smart-dock')&&matchMedia('(max-width:759px)').matches){b.classList.add('indock');dock.append(b);document.body.append(dg)}else document.body.append(b,dg);
 const hist=[];let busy=false;const say=(t,me)=>{const p=el('p',me?'me':'',t);p.dir='auto';log.append(p);log.scrollTop=log.scrollHeight;return p};
 say(hello);const cw=el('div','chips');for(const c of chips){const k=el('button','',c);k.type='button';k.onclick=()=>ask(c);cw.append(k)}log.append(cw);

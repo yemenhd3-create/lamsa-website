@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>لوحة لمسة</title><meta name="theme-color" content="#0c0a09"><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/panel.css"></head>
+<body class="adm">
+<header class="ahead"><img src="/media/logo-light.webp" alt="لمسة" width="105" height="46"><b>لوحة المدير</b><button id="logout" type="button" class="mini" hidden>خروج</button></header>
+<main class="awrap">
+<p id="msg" role="status"></p>
+<form id="auth" class="box" hidden><h2 id="authT">دخول المدير</h2><p id="authHint"></p>
+<input type="text" name="username" value="marwan" autocomplete="username" hidden>
+<label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required minlength="10"></label>
+<label id="pw2wrap" hidden>أعد كتابتها<input id="pw2" type="password" autocomplete="new-password"></label>
+<button class="go" id="authGo">دخول</button></form>
+<div id="panel" hidden>
+<nav class="tabs"><button type="button" data-t="orders" aria-pressed="true">الطلبات</button><button type="button" data-t="works" aria-pressed="false">الأعمال</button><button type="button" data-t="set" aria-pressed="false">الإعدادات</button></nav>
+<section id="t-orders"><div id="stats" class="stats"></div>
+<div class="row"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="doing">قيد العمل</option><option value="done">منجز</option><option value="cancel">ملغي</option></select><button type="button" id="reload" class="mini">تحديث</button><button type="button" id="csv" class="mini">تنزيل CSV</button></div>
+<div id="orders"></div></section>
+<section id="t-works" hidden>
+<form id="addWork" class="box"><h3>أضف عملاً من يوتيوب</h3>
+<label>رابط الفيديو<input name="url" type="url" required dir="ltr"></label>
+<label>اسم المحل<input name="name" required maxlength="60"></label>
+<label>وصف قصير<input name="label" maxlength="60" placeholder="محل ملابس · حملة سابقة"></label>
+<label>التصنيف<select name="cat"><option value="clothes">ملابس</option><option value="food">مطاعم وحلويات</option><option value="other">مجالات أخرى</option></select></label>
+<button class="go">أضف للموقع</button></form>
+<div id="works" class="wlist"></div></section>
+<section id="t-set" hidden>
+<form id="noticeF" class="box"><h3>شريط الإعلان أعلى الموقع</h3><label>النص (اتركه فارغاً لإخفائه)<input name="notice" maxlength="200"></label><button class="go">حفظ</button></form>
+<div class="box"><h3>إشعار الطلبات الجديدة</h3><p id="pushState"></p><button type="button" class="go" id="pushOn">فعّل الإشعارات على هذا الجهاز</button><button type="button" class="mini" id="pushTest">أرسل إشعاراً تجريبياً</button></div>
+<form id="botF" class="box"><h3>المساعد الذكي</h3><label class="chk"><input type="checkbox" name="on"> يظهر للزوار</label><label>معلومات يعرفها المساعد (أسعار، أوقات العمل، عروض). يقولها للزوار كما هي.<textarea name="info" rows="5" maxlength="1500"></textarea></label><button class="go">حفظ</button></form>
+<form id="passF" class="box"><h3>تغيير كلمة السر</h3><input type="text" name="username" value="marwan" autocomplete="username" hidden><label>الحالية<input name="current" type="password" autocomplete="current-password" required></label><label>الجديدة (10 أحرف على الأقل)<input name="next" type="password" autocomplete="new-password" required minlength="10"></label><button class="go">غيّر</button></form>
+</section>
+</div>
+</main><script src="/admin.js"></script></body></html>

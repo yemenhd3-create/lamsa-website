@@ -1,0 +1,85 @@
+import re,shutil,os,html,sys,json
+import extra
+from PIL import Image
+SRC=os.environ.get('SRC','src'); BASE=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+h=open('templates.html').read(); out='dist'
+shutil.rmtree(out,ignore_errors=True); os.makedirs(out+'/media')
+shutil.copytree(SRC+'/fonts',out+'/fonts')
+for f in os.listdir(SRC+'/media'): shutil.copy(f'{SRC}/media/{f}',f'{out}/media/{f}')
+css=open(SRC+'/site.css').read()+'''
+/* standalone site: keep the fixed dock clear of the footer, and keep long labels whole */
+@media(max-width:759px){body:has(.dock){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.dock .btn{overflow-wrap:normal;text-align:center;justify-content:center;font-size:14px}.dock .btn:not(.wa){flex:0 1 auto;max-width:40%}.dock .btn.wa{flex:1 1 0}}
+'''
+open(out+'/site.css','w').write(css+extra.CSS)
+js=open(SRC+'/site.js').read()
+a=js.index('(()=>{'); b=js.index('window.bind();\n})();')+len('window.bind();\n})();')
+js=js[a:b]+'''
+(()=>{const openFor=id=>{const t=id?document.getElementById(id):null;if(t?.matches('#privacy,#pick')){const d=t.querySelector('details');if(d)d.open=true;}return t;};
+addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){window.closeMenus();openFor(a.getAttribute('href').slice(1));}});
+const boot=()=>{const t=openFor(location.hash.slice(1));if(t)t.scrollIntoView();};boot();addEventListener('hashchange',boot);})();
+'''
+open(out+'/site.js','w').write(js+extra.JS)
+# icons and share card from the approved logo
+logo=Image.open(SRC+'/media/logo-light.webp').convert('RGBA'); bg=(12,10,9,255)
+def card(w,hh,frac,path):
+    c=Image.new('RGBA',(w,hh),bg); lw=int(w*frac); lh=int(logo.height*lw/logo.width)
+    c.alpha_composite(logo.resize((lw,lh),Image.LANCZOS),((w-lw)//2,(hh-lh)//2)); c.convert('RGB').save(path)
+card(1200,630,.55,out+'/og.png'); card(180,180,.86,out+'/icon.png')
+def text(s): return html.unescape(re.sub(r'<[^>]+>','',s)).strip()
+pages=re.findall(r'<template data-p="([^"]+)" data-lang="(\w+)" data-dir="(\w+)">(.*?)</template>',h,re.S)
+titles={'index':'لمسة | وكالة تسويق محلية برؤية عالمية','work':'أعمالنا | لمسة','services':'خدماتنا | لمسة','about':'من نحن | لمسة','contact':'تواصل معنا | لمسة','privacy':'الخصوصية | لمسة','portfolio/index':'Marwan Ahmed | Portfolio','portfolio/zh':'Marwan Ahmed | 作品集','lang/en':'Lamsa | Local marketing agency','lang/zh':'Lamsa | 营销机构','lang/tr':'Lamsa | Yerel pazarlama ajansı','lang/es':'Lamsa | Agencia de marketing local'}
+desc={'ar':'خطة تناسب بضاعتك، وإعلان يلفت زبونك. لمسة، وكالة تسويق محلية برؤية عالمية.','en':'Lamsa, a local marketing agency with a global vision: designs, video, voice ads and publishing plans.','zh':'Lamsa，立足本地的营销机构，放眼全球。','tr':'Lamsa, küresel vizyonlu yerel pazarlama ajansı.','es':'Lamsa, agencia de marketing local con visión global.'}
+urls=[]
+for key,lang,dr,body in pages:
+    p='../' if '/' in key else ''
+    # the pill repeated the header line word for word
+    body,n=re.subn(r'<p class="pill">[^<]*</p>','',body)
+    body=extra.apply(key,lang,body)
+    body=re.sub(r'data-a="([^"]+)"',lambda m:f'src="{p}media/{m[1]}"',body)
+    body=re.sub(r'data-poster="([^"]+)"',lambda m:f'poster="{p}media/{m[1]}"',body)
+    path='' if key=='index' else ('portfolio/' if key=='portfolio/index' else key)
+    url=f'{BASE}/{path}'; urls.append(url)
+    t=html.escape(titles[key]); d=html.escape(desc[lang])
+    ld=json.dumps({"@context":"https://schema.org","@type":"ProfessionalService","name":"لمسة","alternateName":"Lamsa","url":BASE+"/","image":BASE+"/og.png","logo":BASE+"/icon.png","telephone":"+967770976559","address":{"@type":"PostalAddress","addressLocality":"التربة","addressRegion":"تعز","addressCountry":"YE"},"sameAs":["https://www.facebook.com/61552070271795","https://www.youtube.com/@lamsa-agency"]},ensure_ascii=False)
+    doc=f'''<!doctype html>
+<html lang="{lang}" dir="{dr}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t}</title>
+<meta name="description" content="{d}">
+<meta name="theme-color" content="#0c0a09">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{p}icon.png">
+<link rel="apple-touch-icon" href="{p}icon.png">
+<link rel="stylesheet" href="{p}site.css">
+<link rel="manifest" href="/site.webmanifest">
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+<div id="app">{body}</div>
+<script src="{p}site.js"></script>
+</body>
+</html>
+'''
+    fn=f'{out}/{key}.html'; os.makedirs(os.path.dirname(fn),exist_ok=True); open(fn,'w').write(doc)
+    print(key,lang,'pill removed:',n)
+shutil.copy(out+'/index.html',out+'/404.html')
+s=open(out+'/404.html').read()
+for x in ['site.css','site.js','icon.png','media/','index.html','work.html','services.html','about.html','contact.html','privacy.html','lang/','portfolio/']:
+    s=s.replace(f'href="{x}',f'href="/{x}').replace(f'src="{x}',f'src="/{x}').replace(f'poster="{x}',f'poster="/{x}')
+open(out+'/404.html','w').write(s)
+open(out+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
+open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc></url>' for u in urls)+'</urlset>\n')
+
+card(192,192,.86,out+'/icon-192.png'); card(512,512,.8,out+'/icon-512.png')
+json.dump({"name":"لمسة","short_name":"لمسة","start_url":"/","display":"standalone","background_color":"#0c0a09","theme_color":"#0c0a09","dir":"rtl","lang":"ar","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]},open(out+'/site.webmanifest','w'),ensure_ascii=False)
+
+import sys; sys.path.insert(0,'app'); import app_build; app_build.run(out)

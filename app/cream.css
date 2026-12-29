@@ -1,15 +1,15 @@
 /* Second look, chosen from the admin panel: beige and dark gold. Colours only, same layout as the dark look. */
-html[data-theme=cream]{--bg:#F6F0E6;--card:#FFFDF9;--line:#E3D7C5;--ink:#2A1D15;--muted:#6B5848;--acc:#8C621B;--acc2:#77520F;--on:#FFFDF9;color-scheme:light}
-html[data-theme=cream],html[data-theme=cream] body,html[data-theme=cream] #app{background:#F6F0E6!important}
+html[data-theme=cream]{--bg:#F5EFE6;--card:#FCF9F4;--line:#DDD3C6;--ink:#211711;--muted:#5E4E42;--acc:#825918;--acc2:#6F4B12;--on:#F7F2EA;color-scheme:light}
+html[data-theme=cream],html[data-theme=cream] body,html[data-theme=cream] #app{background:#F5EFE6!important}
 html[data-theme=cream] :is(h1,h2,h3){text-shadow:none}
 html[data-theme=cream][lang=ar] body,html[data-theme=cream][lang=ar] :is(.sub,.lead,.matrix-prose,.acc p,.steps p,.cap small,.cap p,.fine,footer){color:#4A3829}
 html[data-theme=cream] .chat .cap p{color:#4A3829}
 html[data-theme=cream][lang=ar] .cap .sample-label{color:var(--acc2)}
-html[data-theme=cream] .top{background:rgba(246,240,230,.94)}
+html[data-theme=cream] .top{background:rgba(245,239,230,.92)}
 html[data-theme=cream] .langs{border-color:var(--line)}
 html[data-theme=cream] .langs a{background:#FFFDF9;border-color:#D9C8AC;color:#4A3829;box-shadow:none}
 html[data-theme=cream] .langs a[aria-current]{background:#8C621B;border-color:#8C621B;color:#FFFDF9;box-shadow:none}
-html[data-theme=cream] .tint{background:#EFE6D6;border-color:var(--line)}
+html[data-theme=cream] .tint{background:#ECE3D5;border-color:var(--line)}
 html[data-theme=cream] :is(.dark,.cta){background:radial-gradient(120% 90% at 50% 100%,#E2CDA3,#EFE5D1 60%,var(--bg))}
 html[data-theme=cream] .hero{background:radial-gradient(90% 55% at 50% 0,#EBDCBA,transparent 70%)}
 /* calm gold labels instead of the glowing green ones */
@@ -62,3 +62,10 @@ html[data-theme=cream] .notice{background:#8C621B;color:#FFFDF9}
 html[data-theme=cream] .danger{color:#A3321F}
 html[data-theme=cream] .botbtn{box-shadow:0 6px 18px rgba(74,47,20,.22)}
 html[data-theme=cream] .ofrm :is(input,select,textarea){background:#FFFDF9;border-color:#CDB992}
+/* from the owner's file: espresso buttons, and a short gold rule instead of the pill label */
+html[data-theme=cream] :is(.btn,.btn.wa,.go,.pick .send,.ask .btn):not(.line){background:#211711;border-color:#211711;color:#F7F2EA}
+html[data-theme=cream] .btn.line{background:transparent;color:#211711;border-color:rgba(33,23,17,.3)}
+html[data-theme=cream] :is(.kick,.pill){background:none;border:0;border-radius:0;padding:0;color:#825918}
+html[data-theme=cream] :is(.kick,.pill)::before{width:34px;height:2px;border-radius:0;background:#A37426;vertical-align:middle}
+html[data-theme=cream] .foot2{background:#FCF9F4}
+html[data-theme=cream] .langs a[aria-current]{background:#211711;border-color:#211711}

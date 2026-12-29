@@ -1,0 +1,854 @@
+{
+"أخبرنا ماذا تبيع": [
+"Tell us what you sell",
+"告诉我们您卖什么",
+"Ne sattığınızı anlatın",
+"Cuéntenos qué vende"
+],
+"أرسل اسم محلك، والتفاصيل على واتساب.": [
+"Send your shop name, and the details on WhatsApp.",
+"发来您的店名，详情在 WhatsApp 上聊。",
+"Mağazanızın adını gönderin, ayrıntılar WhatsApp’ta.",
+"Envíe el nombre de su tienda y los detalles por WhatsApp."
+],
+"أرسل طلبك من الموقع": [
+"Send your request from the site",
+"在网站上提交需求",
+"Talebinizi siteden gönderin",
+"Envíe su pedido desde el sitio"
+],
+"أرسلها على واتساب": [
+"Send it on WhatsApp",
+"通过 WhatsApp 发送",
+"WhatsApp’tan gönder",
+"Enviar por WhatsApp"
+],
+"أريد العباية الخضراء": [
+"I want the green abaya",
+"我想要那件绿色长袍",
+"Yeşil abayayı istiyorum",
+"Quiero la abaya verde"
+],
+"أهلاً، أي مقاس؟": [
+"Hello, which size?",
+"您好，要什么尺码？",
+"Merhaba, hangi beden?",
+"Hola, ¿qué talla?"
+],
+"أعمال حقيقية": [
+"Real work",
+"真实案例",
+"Gerçek işler",
+"Trabajos reales"
+],
+"أعمالنا": [
+"Our work",
+"我们的作品",
+"İşlerimiz",
+"Trabajos"
+],
+"أعمالنا | لمسة": [
+"Our work | Lamsa",
+"我们的作品 | Lamsa",
+"İşlerimiz | Lamsa",
+"Trabajos | Lamsa"
+],
+"أعمالي": [
+"Portfolio",
+"作品集",
+"Portfolyo",
+"Portafolio"
+],
+"أما ما تكتبه في «اختر طلبك» فلا يُحفظ في الموقع: يُفتح في واتساب وأنت ترسله بنفسك، وبعدها تنطبق سياسة واتساب.": [
+"What you enter in “Choose your request” is not stored on the site: it opens in WhatsApp and you send it yourself, and then WhatsApp’s policy applies.",
+"您在“选择您的需求”中填写的内容不会保存在网站上：它会在 WhatsApp 中打开，由您自己发送，之后适用 WhatsApp 的政策。",
+"“Talebinizi seçin” bölümüne yazdıklarınız sitede saklanmaz: WhatsApp’ta açılır, siz gönderirsiniz ve sonrasında WhatsApp politikası geçerlidir.",
+"Lo que escriba en «Elija su pedido» no se guarda en el sitio: se abre en WhatsApp y usted lo envía; después se aplica la política de WhatsApp."
+],
+"أول وكالة تسويق بطابع شعبي": [
+"The first marketing agency with a down-to-earth touch",
+"首家接地气的营销机构",
+"Halkın içinden ilk pazarlama ajansı",
+"La primera agencia de marketing con sabor popular"
+],
+"أي شيء تود قوله": [
+"Anything you want to tell us",
+"您想说的任何事",
+"Söylemek istediğiniz her şey",
+"Lo que quiera contarnos"
+],
+"إعلان صوتي": [
+"Audio ad",
+"语音广告",
+"Sesli reklam",
+"Anuncio de audio"
+],
+"إعلان صوتي: مركز عرطات التربة": [
+"Audio ad: مركز عرطات التربة",
+"语音广告：مركز عرطات التربة",
+"Sesli reklam: مركز عرطات التربة",
+"Anuncio de audio: مركز عرطات التربة"
+],
+"إغلاق": [
+"Close",
+"关闭",
+"Kapat",
+"Cerrar"
+],
+"اختر طلبك": [
+"Choose your request",
+"选择您的需求",
+"Talebinizi seçin",
+"Elija su pedido"
+],
+"اسحب ولاحظ الفرق": [
+"Drag and see the difference",
+"拖动查看差别",
+"Sürükleyin, farkı görün",
+"Deslice y vea la diferencia"
+],
+"اسمع": [
+"Listen",
+"收听",
+"Dinleyin",
+"Escuche"
+],
+"اضغط لمشاهدة الإعلان.": [
+"Tap to watch the ad.",
+"点击观看广告。",
+"Reklamı izlemek için dokunun.",
+"Toque para ver el anuncio."
+],
+"اطلب خدمة": [
+"Request a service",
+"提交需求",
+"Hizmet iste",
+"Pedir un servicio"
+],
+"اطلب مثله": [
+"Order one like it",
+"定制同款",
+"Benzerini isteyin",
+"Pida uno igual"
+],
+"افتح المحادثة": [
+"Open the chat",
+"打开聊天",
+"Sohbeti aç",
+"Abrir el chat"
+],
+"اكتب طلبك أو سؤالك": [
+"Write your request or question",
+"写下您的需求或问题",
+"Talebinizi veya sorunuzu yazın",
+"Escriba su pedido o pregunta"
+],
+"الأسعار": [
+"Pricing",
+"价格",
+"Fiyatlar",
+"Precios"
+],
+"الأقسام": [
+"Sections",
+"栏目",
+"Bölümler",
+"Secciones"
+],
+"الإعلان الصوتي": [
+"Audio advertising",
+"语音广告",
+"Sesli reklam",
+"Publicidad en audio"
+],
+"الباقات": [
+"Plans",
+"套餐",
+"Paketler",
+"Planes"
+],
+"الباقات وطرق الدفع": [
+"Plans and payment methods",
+"套餐与付款方式",
+"Paketler ve ödeme yöntemleri",
+"Planes y formas de pago"
+],
+"الباقات وطرق الدفع | لمسة": [
+"Plans and payment | Lamsa",
+"套餐与付款 | Lamsa",
+"Paketler ve ödeme | Lamsa",
+"Planes y pago | Lamsa"
+],
+"التربة، تعز، اليمن · ونخدم عن بُعد": [
+"Al Turbah, Taiz, Yemen · Working remotely too",
+"也门塔伊兹省图尔巴 · 支持远程服务",
+"Al Turbah, Taiz, Yemen · Uzaktan da hizmet veriyoruz",
+"Al Turbah, Taiz, Yemen · También a distancia"
+],
+"التسويق للجميع": [
+"Marketing for everyone",
+"人人可用的营销",
+"Herkes için pazarlama",
+"Marketing para todos"
+],
+"التصاميم والهوية": [
+"Design and identity",
+"设计与视觉形象",
+"Tasarım ve kimlik",
+"Diseño e identidad"
+],
+"التكلفة قبل أي التزام.": [
+"The cost before any commitment.",
+"承诺之前先知道费用。",
+"Taahhütten önce maliyet.",
+"El costo antes de cualquier compromiso."
+],
+"الخدمات": [
+"Services",
+"服务",
+"Hizmetler",
+"Servicios"
+],
+"الخصوصية": [
+"Privacy",
+"隐私",
+"Gizlilik",
+"Privacidad"
+],
+"الخصوصية | لمسة": [
+"Privacy | Lamsa",
+"隐私 | Lamsa",
+"Gizlilik | Lamsa",
+"Privacidad | Lamsa"
+],
+"الخطوة الأولى": [
+"The first step",
+"第一步",
+"İlk adım",
+"El primer paso"
+],
+"الرئيسية": [
+"Home",
+"首页",
+"Ana sayfa",
+"Inicio"
+],
+"السلام عليكم، أريد الاستفسار عن خدمات لمسة.": [
+"Hello, I would like to ask about Lamsa’s services.",
+"您好，我想咨询 Lamsa 的服务。",
+"Merhaba, Lamsa hizmetleri hakkında bilgi almak istiyorum.",
+"Hola, quiero consultar sobre los servicios de Lamsa."
+],
+"السلام عليكم، أريد فيديو لمحل بُن مثل النموذج.": [
+"Hello, I want a video for a coffee shop like the sample.",
+"您好，我想为咖啡店做一个像示例那样的视频。",
+"Merhaba, örnekteki gibi bir kahve dükkanı videosu istiyorum.",
+"Hola, quiero un video para una tienda de café como la muestra."
+],
+"السلام عليكم، أريد فيديو لمحل عطور مثل النموذج.": [
+"Hello, I want a video for a perfume shop like the sample.",
+"您好，我想为香水店做一个像示例那样的视频。",
+"Merhaba, örnekteki gibi bir parfüm dükkanı videosu istiyorum.",
+"Hola, quiero un video para una perfumería como la muestra."
+],
+"الصور مولّدة بالذكاء الاصطناعي.": [
+"The images are AI-generated.",
+"图片由人工智能生成。",
+"Görseller yapay zekâ ile üretilmiştir.",
+"Las imágenes se generaron con IA."
+],
+"الطريقة": [
+"The method",
+"流程",
+"Yöntem",
+"El método"
+],
+"العباية بعد التصميم": [
+"The abaya after design",
+"设计后的长袍",
+"Tasarımdan sonra abaya",
+"La abaya después del diseño"
+],
+"العباية قبل التصميم": [
+"The abaya before design",
+"设计前的长袍",
+"Tasarımdan önce abaya",
+"La abaya antes del diseño"
+],
+"الفيديو الترويجي": [
+"Promotional video",
+"宣传视频",
+"Tanıtım videosu",
+"Video promocional"
+],
+"القائمة": [
+"Menu",
+"菜单",
+"Menü",
+"Menú"
+],
+"الكل": [
+"All",
+"全部",
+"Tümü",
+"Todo"
+],
+"المدينة": [
+"City",
+"城市",
+"Şehir",
+"Ciudad"
+],
+"المساعد الذكي في الموقع يرد آلياً عبر خدمة Cloudflare للذكاء الاصطناعي. لا نحفظ المحادثة، فلا تكتب فيه معلومات حساسة.": [
+"The site assistant replies automatically using Cloudflare’s AI service. We do not store the conversation, so do not type sensitive information into it.",
+"网站助手通过 Cloudflare 的人工智能服务自动回复。我们不保存对话，请勿在其中输入敏感信息。",
+"Sitedeki asistan Cloudflare yapay zekâ hizmetiyle otomatik yanıt verir. Konuşmayı saklamayız, bu yüzden hassas bilgi yazmayın.",
+"El asistente del sitio responde automáticamente con el servicio de IA de Cloudflare. No guardamos la conversación, así que no escriba datos sensibles."
+],
+"الموقع لا يستخدم أدوات تتبّع، ولا ملفات تعريف ارتباط للزوار. عند تشغيل إعلان داخل الموقع يُحمَّل المشغّل من يوتيوب وتنطبق سياسته.": [
+"The site uses no tracking tools and no cookies for visitors. Playing an ad on this site loads the YouTube player, and YouTube’s policy applies.",
+"本网站不使用跟踪工具，也不为访客设置 Cookie。在本网站播放广告时会加载 YouTube 播放器，并适用 YouTube 的政策。",
+"Site, ziyaretçiler için izleme aracı veya çerez kullanmaz. Sitede bir reklam oynattığınızda YouTube oynatıcısı yüklenir ve YouTube politikası geçerli olur.",
+"El sitio no usa herramientas de rastreo ni cookies para visitantes. Al reproducir un anuncio se carga el reproductor de YouTube y se aplica su política."
+],
+"بضاعتك وزبونك، وما يميزك.": [
+"Your product, your customer, and what sets you apart.",
+"您的产品、顾客和独特之处。",
+"Ürününüz, müşteriniz ve sizi farklı kılan şey.",
+"Su producto, su cliente y lo que le distingue."
+],
+"بضاعتي": [
+"My product",
+"我的产品",
+"Ürünüm",
+"Mi producto"
+],
+"بعد": [
+"After",
+"之后",
+"Sonra",
+"Después"
+],
+"بياناتك": [
+"Your data",
+"您的数据",
+"Verileriniz",
+"Sus datos"
+],
+"بُن": [
+"Coffee",
+"咖啡",
+"Kahve",
+"Café"
+],
+"ترسل صور بضاعتك من جوالك، ونحن نتولى الباقي.": [
+"You send photos of your goods from your phone, and we handle the rest.",
+"您用手机发来商品照片，其余交给我们。",
+"Ürün fotoğraflarını telefonunuzdan gönderin, gerisini biz halledelim.",
+"Usted envía fotos de su mercancía desde el teléfono y nosotros hacemos el resto."
+],
+"تسويق يفهم السوق": [
+"Marketing that understands the market",
+"懂市场的营销",
+"Pazarı anlayan pazarlama",
+"Marketing que entiende el mercado"
+],
+"تشكيلة العيد تليق بمناسباتكم": [
+"An Eid collection worthy of your occasions",
+"适合您重要场合的节日系列",
+"Özel günlerinize yakışan bayram koleksiyonu",
+"Una colección de Eid digna de sus ocasiones"
+],
+"تصميم وفيديو وصوت، بعد موافقتك.": [
+"Design, video and audio, after your approval.",
+"经您同意后制作设计、视频和音频。",
+"Onayınızdan sonra tasarım, video ve ses.",
+"Diseño, video y audio, tras su aprobación."
+],
+"تصميم وهوية": [
+"Design and identity",
+"设计与视觉形象",
+"Tasarım ve kimlik",
+"Diseño e identidad"
+],
+"تعرف التكلفة قبل أي التزام. لا يوجد دفع إلكتروني داخل الموقع.": [
+"You know the cost before committing. There is no online payment on this site.",
+"承诺之前先知道费用。本网站不提供在线支付。",
+"Maliyeti taahhütten önce bilirsiniz. Sitede online ödeme yoktur.",
+"Conoce el costo antes de comprometerse. No hay pago en línea en el sitio."
+],
+"تواصل": [
+"Contact",
+"联系",
+"İletişim",
+"Contacto"
+],
+"تواصل معنا": [
+"Contact us",
+"联系我们",
+"Bize ulaşın",
+"Contáctenos"
+],
+"تواصل معنا | لمسة": [
+"Contact us | Lamsa",
+"联系我们 | Lamsa",
+"İletişim | Lamsa",
+"Contacto | Lamsa"
+],
+"ثوانٍ تُظهر بضاعتك.": [
+"Seconds that show your goods.",
+"几秒钟展示您的商品。",
+"Ürününüzü gösteren saniyeler.",
+"Segundos que muestran su mercancía."
+],
+"حلويات · حملة سابقة": [
+"Sweets · Past campaign",
+"甜品 · 往期活动",
+"Tatlı · Geçmiş kampanya",
+"Dulces · Campaña anterior"
+],
+"حملة سابقة": [
+"Past campaign",
+"往期活动",
+"Geçmiş kampanya",
+"Campaña anterior"
+],
+"خدماتنا": [
+"Our services",
+"我们的服务",
+"Hizmetlerimiz",
+"Servicios"
+],
+"خدماتنا | لمسة": [
+"Our services | Lamsa",
+"我们的服务 | Lamsa",
+"Hizmetlerimiz | Lamsa",
+"Servicios | Lamsa"
+],
+"خطة النشر": [
+"Publishing plan",
+"发布计划",
+"Yayın planı",
+"Plan de publicación"
+],
+"خطة تناسب بضاعتك، وإعلان يلفت زبونك. لمسة، وكالة تسويق محلية برؤية عالمية.": [
+"A plan that fits your goods and an ad that catches your customer. Lamsa, a local marketing agency with a global vision.",
+"适合您商品的方案，吸引顾客的广告。Lamsa，立足本地、放眼全球的营销机构。",
+"Ürününüze uygun plan, müşterinizin dikkatini çeken reklam. Lamsa, küresel vizyonlu yerel pazarlama ajansı.",
+"Un plan a la medida de su mercancía y un anuncio que atrae a su cliente. Lamsa, agencia local con visión global."
+],
+"خطة نشر": [
+"Publishing plan",
+"发布计划",
+"Yayın planı",
+"Plan de publicación"
+],
+"رؤيتنا": [
+"Our vision",
+"我们的愿景",
+"Vizyonumuz",
+"Nuestra visión"
+],
+"راسلنا على واتساب": [
+"Message us on WhatsApp",
+"通过 WhatsApp 联系我们",
+"WhatsApp’tan yazın",
+"Escríbanos por WhatsApp"
+],
+"شكل يُحفظ في البال.": [
+"A look people remember.",
+"令人记住的形象。",
+"Akılda kalan bir görünüm.",
+"Una imagen que se recuerda."
+],
+"صفحة لمسة": [
+"Lamsa’s page",
+"Lamsa 主页",
+"Lamsa sayfası",
+"Página de Lamsa"
+],
+"صوت": [
+"Audio",
+"声音",
+"Ses",
+"Audio"
+],
+"صوت يعرفه زبونك.": [
+"A voice your customer recognises.",
+"让顾客认得的声音。",
+"Müşterinizin tanıdığı bir ses.",
+"Una voz que su cliente reconoce."
+],
+"طريقة العمل": [
+"How we work",
+"工作方式",
+"Çalışma şekli",
+"Cómo trabajamos"
+],
+"طلاء SILK M.M": [
+"SILK M.M paint",
+"SILK M.M 涂料",
+"SILK M.M boya",
+"Pintura SILK M.M"
+],
+"طلاء · حملة سابقة": [
+"Paint · Past campaign",
+"涂料 · 往期活动",
+"Boya · Geçmiş kampanya",
+"Pintura · Campaña anterior"
+],
+"طلب بضغطة.": [
+"Ordering in one tap.",
+"一键下单。",
+"Tek dokunuşla sipariş.",
+"Pedido con un toque."
+],
+"عطور": [
+"Perfume",
+"香水",
+"Parfüm",
+"Perfume"
+],
+"عطور وبُن": [
+"Perfume and coffee",
+"香水与咖啡",
+"Parfüm ve kahve",
+"Perfume y café"
+],
+"عقارات · حملة سابقة": [
+"Real estate · Past campaign",
+"房地产 · 往期活动",
+"Emlak · Geçmiş kampanya",
+"Inmobiliaria · Campaña anterior"
+],
+"عن بُعد": [
+"Remotely",
+"远程服务",
+"Uzaktan",
+"A distancia"
+],
+"عندك بضاعة؟ أعطها لمستنا!": [
+"Got goods to sell? Give them our touch!",
+"有商品要卖？交给我们点亮！",
+"Satacak ürününüz mü var? Dokunuşumuzu katalım!",
+"¿Tiene mercancía? ¡Dele nuestro toque!"
+],
+"فتح في يوتيوب": [
+"Open on YouTube",
+"在 YouTube 打开",
+"YouTube’da aç",
+"Abrir en YouTube"
+],
+"في أي مدينة؟": [
+"In which city?",
+"在哪个城市？",
+"Hangi şehirde?",
+"¿En qué ciudad?"
+],
+"في الوقت المناسب.": [
+"At the right time.",
+"在合适的时间。",
+"Doğru zamanda.",
+"En el momento adecuado."
+],
+"فيديو ترويجي": [
+"Promotional video",
+"宣传视频",
+"Tanıtım videosu",
+"Video promocional"
+],
+"فيسبوك": [
+"Facebook",
+"Facebook",
+"Facebook",
+"Facebook"
+],
+"قارن قبل وبعد": [
+"Compare before and after",
+"对比前后效果",
+"Öncesi ve sonrasını karşılaştırın",
+"Compare antes y después"
+],
+"قبل": [
+"Before",
+"之前",
+"Önce",
+"Antes"
+],
+"قبل وبعد": [
+"Before and after",
+"前后对比",
+"Öncesi ve sonrası",
+"Antes y después"
+],
+"كلام الإعلان": [
+"Advertising copy",
+"广告文案",
+"Reklam metni",
+"Texto publicitario"
+],
+"كلام الإعلان (النصوص)": [
+"Advertising copy (text)",
+"广告文案",
+"Reklam metni",
+"Texto publicitario"
+],
+"كلام قليل يُقنع.": [
+"Few words that persuade.",
+"寥寥数语，打动人心。",
+"Az sözle ikna.",
+"Pocas palabras que convencen."
+],
+"كيف نعمل معك؟": [
+"How do we work with you?",
+"我们如何与您合作？",
+"Sizinle nasıl çalışıyoruz?",
+"¿Cómo trabajamos con usted?"
+],
+"لا نضمن المبيعات.": [
+"We do not guarantee sales.",
+"我们不保证销量。",
+"Satış garantisi vermeyiz.",
+"No garantizamos ventas."
+],
+"لا ننشر قبل موافقتك.": [
+"Nothing is published before you approve.",
+"未经您同意绝不发布。",
+"Onayınız olmadan yayınlamayız.",
+"No publicamos sin su aprobación."
+],
+"للشركات": [
+"For companies",
+"企业服务",
+"Şirketler için",
+"Para empresas"
+],
+"لم تُعلن الباقات بعد. أرسل طلبك ونرد عليك بالتكلفة.": [
+"Plans are not announced yet. Send your request and we will reply with the cost.",
+"套餐尚未公布。提交需求后，我们会回复费用。",
+"Paketler henüz açıklanmadı. Talebinizi gönderin, maliyeti bildirelim.",
+"Los planes aún no se han anunciado. Envíe su pedido y le diremos el costo."
+],
+"لمسة": [
+"Lamsa",
+"Lamsa",
+"Lamsa",
+"Lamsa"
+],
+"لمسة، وكالة تسويق محلية برؤية عالمية.": [
+"Lamsa, a local marketing agency with a global vision.",
+"Lamsa，立足本地、放眼全球的营销机构。",
+"Lamsa, küresel vizyonlu yerel pazarlama ajansı.",
+"Lamsa, agencia de marketing local con visión global."
+],
+"ماذا تبيع؟": [
+"What do you sell?",
+"您卖什么？",
+"Ne satıyorsunuz?",
+"¿Qué vende?"
+],
+"ماذا تنشر، ومتى؟": [
+"What to post, and when?",
+"发什么，何时发？",
+"Ne, ne zaman paylaşılacak?",
+"¿Qué publicar y cuándo?"
+],
+"ماذا نقدم لك؟": [
+"What do we offer you?",
+"我们为您提供什么？",
+"Size ne sunuyoruz?",
+"¿Qué le ofrecemos?"
+],
+"مبدأنا": [
+"Our principle",
+"我们的原则",
+"İlkemiz",
+"Nuestro principio"
+],
+"متى تنشر، وبأي أسلوب.": [
+"When to publish, and in what style.",
+"何时发布，用什么风格。",
+"Ne zaman, hangi üslupla yayınlanacağı.",
+"Cuándo publicar y con qué estilo."
+],
+"مثال: التربة": [
+"Example: Al Turbah",
+"例如：图尔巴",
+"Örnek: Al Turbah",
+"Ejemplo: Al Turbah"
+],
+"مثال: ملابس": [
+"Example: clothing",
+"例如：服装",
+"Örnek: giyim",
+"Ejemplo: ropa"
+],
+"مجالات أخرى": [
+"Other fields",
+"其他",
+"Diğer alanlar",
+"Otros"
+],
+"محل ملابس · حملة سابقة": [
+"Clothing shop · Past campaign",
+"服装店 · 往期活动",
+"Giyim mağazası · Geçmiş kampanya",
+"Tienda de ropa · Campaña anterior"
+],
+"مزوّد الاستضافة قد يسجّل بيانات تقنية عن الزيارة.": [
+"The hosting provider may log technical data about your visit.",
+"托管服务商可能记录访问的技术数据。",
+"Barındırma sağlayıcısı ziyaretle ilgili teknik verileri kaydedebilir.",
+"El proveedor de alojamiento puede registrar datos técnicos de la visita."
+],
+"مطاعم وحلويات": [
+"Food and sweets",
+"餐饮甜品",
+"Yemek ve tatlı",
+"Comida y dulces"
+],
+"مطعم · حملة سابقة": [
+"Restaurant · Past campaign",
+"餐厅 · 往期活动",
+"Restoran · Geçmiş kampanya",
+"Restaurante · Campaña anterior"
+],
+"ملابس": [
+"Clothing",
+"服装",
+"Giyim",
+"Ropa"
+],
+"من شغلنا": [
+"From our work",
+"我们的作品",
+"İşlerimizden",
+"De nuestro trabajo"
+],
+"من نحن": [
+"About us",
+"关于我们",
+"Hakkımızda",
+"Nosotros"
+],
+"من نحن | لمسة": [
+"About us | Lamsa",
+"关于我们 | Lamsa",
+"Hakkımızda | Lamsa",
+"Nosotros | Lamsa"
+],
+"نخطط": [
+"We plan",
+"规划",
+"Planlarız",
+"Planificamos"
+],
+"نخطط حملتك ونشرف عليها من الفكرة إلى النشر. صاحب لمسة مروان أحمد، في التسويق والتصميم منذ 2018.": [
+"We plan your campaign and oversee it from idea to publishing. Lamsa’s owner, Marwan Ahmed, has worked in marketing and design since 2018.",
+"我们为您策划活动，从创意到发布全程把关。Lamsa 负责人 Marwan Ahmed 自 2018 年起从事营销与设计。",
+"Kampanyanızı planlar, fikirden yayına kadar yönetiriz. Lamsa’nın sahibi Marwan Ahmed 2018’den beri pazarlama ve tasarım alanındadır.",
+"Planificamos su campaña y la supervisamos de la idea a la publicación. Marwan Ahmed, dueño de Lamsa, trabaja en marketing y diseño desde 2018."
+],
+"ندرس": [
+"We study",
+"了解",
+"İnceleriz",
+"Estudiamos"
+],
+"نطلق": [
+"We launch",
+"发布",
+"Yayınlarız",
+"Lanzamos"
+],
+"نماذج توضيحية": [
+"Illustrative samples",
+"示例",
+"Örnek çalışmalar",
+"Muestras ilustrativas"
+],
+"نموذج «اطلب خدمة» يحفظ اسمك ورقمك وتفاصيل طلبك لدى لمسة للرد عليك فقط، ويمكنك طلب حذفها بمراسلتنا على واتساب.": [
+"The “Request a service” form saves your name, number and request with Lamsa only to reply to you. Message us on WhatsApp to have them deleted.",
+"“提交需求”表单仅为回复您而保存您的姓名、号码和需求。如需删除，请通过 WhatsApp 联系我们。",
+"“Hizmet iste” formu adınızı, numaranızı ve talebinizi yalnızca size dönüş için saklar. Silinmesi için WhatsApp’tan yazın.",
+"El formulario «Pedir un servicio» guarda su nombre, número y pedido solo para responderle. Puede pedir que los borremos por WhatsApp."
+],
+"نموذج توضيحي، وليس عملاً لعميل.": [
+"Illustrative sample, not client work.",
+"仅为示例，并非客户作品。",
+"Örnek çalışmadır, müşteri işi değildir.",
+"Muestra ilustrativa, no es trabajo de un cliente."
+],
+"ننفذ": [
+"We produce",
+"执行",
+"Uygularız",
+"Ejecutamos"
+],
+"واتساب": [
+"WhatsApp",
+"WhatsApp",
+"WhatsApp",
+"WhatsApp"
+],
+"واتساب ومتجر": [
+"WhatsApp and online store",
+"WhatsApp 与网店",
+"WhatsApp ve online mağaza",
+"WhatsApp y tienda online"
+],
+"وسط": [
+"Medium",
+"中码",
+"Orta",
+"Mediana"
+],
+"وضوح من البداية": [
+"Clear from the start",
+"从一开始就清楚",
+"Baştan netlik",
+"Claridad desde el principio"
+],
+"وكالة تسويق محلية برؤية عالمية": [
+"Local Roots, Global Marketing Vision",
+"立足本地的营销机构，放眼全球",
+"Küresel vizyonlu yerel pazarlama ajansı",
+"Agencia local con visión global"
+],
+"يوتيوب": [
+"YouTube",
+"YouTube",
+"YouTube",
+"YouTube"
+],
+"يوجد لدينا ملابس": [
+"We have clothing",
+"本店有服装",
+"Giysilerimiz var",
+"Tenemos ropa"
+],
+"١": [
+"1",
+"1",
+"1",
+"1"
+],
+"٢": [
+"2",
+"2",
+"2",
+"2"
+],
+"٣": [
+"3",
+"3",
+"3",
+"3"
+],
+"٤": [
+"4",
+"4",
+"4",
+"4"
+]
+}

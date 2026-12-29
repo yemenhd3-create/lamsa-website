@@ -11,7 +11,7 @@ async function boot(){const s=await api('admin/state');setup=!s.setup;$('#auth')
 $('#auth').onsubmit=async e=>{e.preventDefault();say('');const p=$('#pw').value;if(setup&&p!==$('#pw2').value)return say('الكلمتان غير متطابقتين.');
  await api(setup?'admin/setup':'admin/login','POST',{password:p});e.target.reset();boot()};
 $('#logout').onclick=async()=>{await api('admin/logout','POST',{});say('');$('#orders').textContent='';boot()};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works')loadWorks();if(b.dataset.t==='set')loadSet()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','texts','plans','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works')loadWorks();if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems()});
 async function loadOrders(){orders=(await api('admin/orders')).orders;draw()}
 const wa=p=>{let d=p.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===9&&d[0]==='7')d='967'+d;return 'https://wa.me/'+d};
 function draw(){const f=$('#filter').value,st=$('#stats');st.textContent='';
@@ -54,9 +54,44 @@ $('#pushOn').onclick=async()=>{try{if(await Notification.requestPermission()!=='
  const{key}=await api('admin/push');await navigator.serviceWorker.register('/sw.js');const r=await navigator.serviceWorker.ready;
  const s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key8(key)});await api('admin/push','POST',{endpoint:s.endpoint});say('فُعّلت الإشعارات.');pushState()}catch(e){say('تعذر تفعيل الإشعارات على هذا الجهاز.')}};
 $('#pushTest').onclick=async()=>{const j=await api('admin/push-test','POST',{});say(j.sent?'أُرسل إشعار تجريبي.':'لا يوجد جهاز مفعّل.')};
-async function loadSet(){pushState().catch(()=>{});const pub=await api('public');$('#noticeF').notice.value=pub.notice;$('#themeF').theme.value=pub.theme;const a=await api('admin/assistant');const f=$('#botF');f.on.checked=a.on;f.info.value=a.info}
+async function loadSet(){pushState().catch(()=>{});loadColors().catch(()=>{});const pub=await api('public');$('#noticeF').notice.value=pub.notice;$('#themeF').theme.value=pub.theme;const a=await api('admin/assistant');const f=$('#botF');f.on.checked=a.on;f.info.value=a.info}
 $('#botF').onsubmit=async e=>{e.preventDefault();await api('admin/assistant','POST',{on:e.target.on.checked,info:e.target.info.value});say('تم حفظ إعدادات المساعد.')};
 $('#themeF').onsubmit=async e=>{e.preventDefault();await api('admin/theme','POST',{theme:e.target.theme.value});say('تغير شكل الموقع. حدّث صفحة الموقع لتراه.')};
 $('#noticeF').onsubmit=async e=>{e.preventDefault();await api('admin/notice','POST',{notice:e.target.notice.value});say('تم الحفظ.')};
 $('#passF').onsubmit=async e=>{e.preventDefault();await api('admin/password','POST',{current:e.target.current.value,next:e.target.next.value});e.target.reset();say('تغيرت كلمة السر.')};
+const PAGE={index:'الرئيسية',work:'أعمالنا',services:'خدماتنا',about:'من نحن',contact:'تواصل',privacy:'الخصوصية',plans:'الباقات',order:'اطلب خدمة',companies:'للشركات',portfolio:'أعمالي'};
+let allTexts=null,over={};
+async function loadTexts(){if(!allTexts)allTexts=await(await fetch('/texts.json')).json();over=(await api('admin/texts')).texts;pages()}
+function pages(){const s=$('#tPage'),cur=s.value;s.textContent='';const have=new Set(allTexts[$('#tLang').value].flatMap(x=>x.p));for(const[k,n]of Object.entries(PAGE))if(have.has(k))s.append(el('option',{value:k},n));if(have.has(cur))s.value=cur;drawTexts()}
+function drawTexts(){const q=$('#tFind').value.trim().toLowerCase(),page=$('#tPage').value,box=$('#tList');box.textContent='';
+ const list=allTexts[$('#tLang').value].filter(x=>q?((over[x.k]||x.t).toLowerCase().includes(q)||x.t.toLowerCase().includes(q)):x.p.includes(page)).slice(0,200);
+ if(!list.length)box.append(el('p',{class:'empty'},'لا توجد نتائج.'));
+ for(const x of list){const a=el('textarea',{rows:String(Math.min(5,Math.ceil(x.t.length/34)||1)),maxlength:'1000',dir:'auto'});a.value=over[x.k]??x.t;
+  const save=async v=>{await api('admin/texts','POST',{k:x.k,v});if(v)over[x.k]=v;else delete over[x.k];drawTexts();say(v?'تم حفظ النص.':'رجع النص الأصلي.')};
+  box.append(el('div',{class:'box'+(x.k in over?' edited':'')},el('label',{},x.t.length>60?x.t.slice(0,60)+'…':x.t,a),
+   el('div',{class:'row'},el('button',{type:'button',class:'mini',onclick:()=>save(a.value.trim()===x.t?'':a.value.trim())},'حفظ'),x.k in over?el('button',{type:'button',class:'mini',onclick:()=>save('')},'الأصلي'):null)))}}
+$('#tLang').onchange=pages;$('#tPage').onchange=()=>{$('#tFind').value='';drawTexts()};$('#tFind').oninput=drawTexts;
+const L2=['en','zh','tr','es'];
+async function loadItems(){const d=await api('admin/items');
+ const row=(kind,o,title,sub,f)=>el('article',{class:'order'},el('h3',{},title),el('p',{class:'meta'},sub),el('div',{class:'row'},
+  el('button',{type:'button',class:'mini',onclick:()=>{f.reset();const set=(n,v)=>{if(f[n])f[n][f[n].type==='checkbox'?'checked':'value']=v};set('id',o.id);
+   if(kind==='plan'){for(const l of['ar',...L2]){set('name_'+l,o.name[l]||'');set('features_'+l,o.features[l]||'')}for(const n of['price','currency','show','visible'])set(n,o[n])}else for(const n of['method','holder','number','note','visible'])set(n,o[n]);f.scrollIntoView()}},'تعديل'),
+  el('button',{type:'button',class:'mini danger',onclick:async()=>{if(confirm('حذف «'+title+'»؟')){await api('admin/items','DELETE',{id:o.id});loadItems()}}},'حذف')));
+ $('#planList').replaceChildren(...d.plans.map(o=>row('plan',o,o.name.ar,(o.visible?'ظاهرة':'مخفية')+' · '+(o.price?o.price+' '+CUR[o.currency]+(o.show?'':' (السعر مخفي)'):'بلا سعر'),$('#planF'))));
+ $('#payList').replaceChildren(...d.pays.map(o=>row('pay',o,o.method,(o.visible?'ظاهرة':'مخفية')+(o.number?' · '+o.number:''),$('#payF'))))}
+for(const[id,kind]of[['#planF','plan'],['#payF','pay']]){const f=$(id);f.onreset=()=>{f.id_=0;f.querySelector('[name=id]').value=''};
+ f.onsubmit=async e=>{e.preventDefault();const v=n=>f.querySelector('[name='+n+']');let data;
+  if(kind==='plan')data={name:Object.fromEntries(['ar',...L2].map(l=>[l,v('name_'+l).value])),features:Object.fromEntries(['ar',...L2].map(l=>[l,v('features_'+l).value])),price:v('price').value,currency:v('currency').value,show:v('show').checked,visible:v('visible').checked};
+  else data={method:v('method').value,holder:v('holder').value,number:v('number').value,note:v('note').value,visible:v('visible').checked};
+  await api('admin/items','POST',{kind,id:Number(v('id').value)||0,data});f.reset();say('تم الحفظ.');loadItems()}}
+const DEF={dark:{bg:'#0c0a09',card:'#161210',ink:'#f7f2ec',acc:'#f29a38',btn:'#f29a38'},cream:{bg:'#f5efe6',card:'#fcf9f4',ink:'#211711',acc:'#825918',btn:'#211711'}};
+let colors={};
+const lum=c=>{const[r,g,b]=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function contrast(){const f=$('#colorF');const bad=ratio(f.ink.value,f.bg.value)<4.5||ratio(f.ink.value,f.card.value)<4.5||ratio(f.acc.value,f.bg.value)<3;$('#contrast').textContent=bad?'تنبيه: قد تصعب قراءة النص بهذه الألوان.':''}
+function fill(){const f=$('#colorF'),t=f.theme.value;for(const[k,v]of Object.entries({...DEF[t],...colors[t]}))f[k].value=v;contrast()}
+async function loadColors(){colors=(await api('admin/colors')).colors;fill()}
+$('#colorF').theme.onchange=fill;$('#colorF').oninput=contrast;
+$('#colorF').onsubmit=async e=>{e.preventDefault();const f=e.target,t=f.theme.value;const c=Object.fromEntries(Object.keys(DEF[t]).filter(k=>f[k].value!==DEF[t][k]).map(k=>[k,f[k].value]));await api('admin/colors','POST',{theme:t,colors:c});say('تم حفظ الألوان.');loadColors()};
+$('#colorReset').onclick=async()=>{await api('admin/colors','POST',{theme:$('#colorF').theme.value,colors:null});say('رجعت الألوان الأصلية.');loadColors()};
 boot().catch(()=>say('تعذر الاتصال بالخادم.'));})();

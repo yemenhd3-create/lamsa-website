@@ -100,3 +100,8 @@ def pages(out):
                 if k==lang: h=h[:i]+links+h[i:]
                 elif k.startswith('order'): h=h[:i]+f'<p class="olink"><a class="more" href="companies-{lang}.html">{t["companies"]}</a></p>'+h[i:]
                 open(p,'w').write(h)
+
+_run=run
+def run(out):
+    _run(out)
+    import v8; v8.run(out)

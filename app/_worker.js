@@ -8,7 +8,9 @@ const SCHEMA=[
 `CREATE TABLE IF NOT EXISTS sessions(h TEXT PRIMARY KEY,expires INTEGER)`,
 `CREATE TABLE IF NOT EXISTS fails(ip TEXT,at INTEGER)`,
 `CREATE TABLE IF NOT EXISTS chats(ip TEXT,at INTEGER)`,
-`CREATE TABLE IF NOT EXISTS subs(endpoint TEXT PRIMARY KEY,created INTEGER)`];
+`CREATE TABLE IF NOT EXISTS subs(endpoint TEXT PRIMARY KEY,created INTEGER)`,
+`CREATE TABLE IF NOT EXISTS texts(k TEXT PRIMARY KEY,v TEXT)`,
+`CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,data TEXT)`];
 let ready=false;
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -28,6 +30,39 @@ async function start(db){const t=rand(),exp=Date.now()+14*864e5;
 export function videoId(u){try{const x=new URL(String(u).trim());const h=x.hostname.replace(/^(www|m)\./,'');let id,short=0;
   if(h==='youtu.be')id=x.pathname.slice(1);else if(h==='youtube.com'){if(x.pathname.startsWith('/shorts/')){id=x.pathname.split('/')[2];short=1}else id=x.searchParams.get('v')}
   return /^[A-Za-z0-9_-]{11}$/.test(id||'')?{id,short}:null}catch{return null}}
+
+// Content the manager controls: text overrides, colours, plans and payment methods.
+const LANGS=['ar','en','zh','tr','es'];
+const items=async(db,kind)=>(await db.prepare('SELECT id,data FROM items WHERE kind=? ORDER BY id').bind(kind).all()).results.map(r=>({id:r.id,...JSON.parse(r.data)}));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function cleanItem(kind,d){d=d&&typeof d==='object'?d:{};
+  if(kind==='plan'){const pick=(o,n)=>Object.fromEntries(LANGS.map(l=>[l,clean(o?.[l],n)]).filter(x=>x[1]));
+    const v={name:pick(d.name,60),features:pick(d.features,600),price:clean(d.price,20),currency:['YER','SAR','USD'].includes(d.currency)?d.currency:'YER',show:!!d.show,visible:!!d.visible};
+    return v.name.ar?v:null;}
+  if(kind==='pay'){const v={method:clean(d.method,60),holder:clean(d.holder,80),number:clean(d.number,60),note:clean(d.note,200),visible:!!d.visible};return v.method?v:null;}
+  return null;}
+const UI={ar:['ريال يمني','ريال سعودي','دولار','السعر عند الطلب','اطلب هذه الباقة','طرق الدفع','صاحب الحساب','رقم الحساب','التحويل يتم خارج الموقع بعد الاتفاق معنا.'],
+en:['YER','SAR','USD','Price on request','Request this plan','Payment methods','Account holder','Account number','Transfers are made outside the site, after we agree.'],
+zh:['也门里亚尔','沙特里亚尔','美元','价格面议','咨询此套餐','付款方式','户名','账号','双方确认后在网站外转账。'],
+tr:['YER','SAR','USD','Fiyat için sorun','Bu paketi isteyin','Ödeme yöntemleri','Hesap sahibi','Hesap numarası','Ödeme, anlaştıktan sonra site dışında yapılır.'],
+es:['YER','SAR','USD','Precio a consultar','Pedir este plan','Formas de pago','Titular','Número de cuenta','La transferencia se hace fuera del sitio, tras acordarlo.']};
+const price=(p,l)=>p.show&&p.price?p.price+' '+UI[l][['YER','SAR','USD'].indexOf(p.currency)]:UI[l][3];
+function plansHtml(plans,l){const own=(o)=>o[l]?`${esc(o[l])}`:`<span lang="ar" dir="rtl">${esc(o.ar||'')}</span>`;
+  const order=l==='ar'?'/order':'/lang/order-'+l;
+  return '<ul class="olist plans">'+plans.map(p=>`<li><b>${own(p.name)}</b><em class="price">${esc(price(p,l))}</em>${(p.features[l]||p.features.ar)?`<p class="feat">${own(p.features[l]?p.features:{ar:p.features.ar})}</p>`:''}<a class="more" href="${order}">${UI[l][4]}</a></li>`).join('')+'</ul>';}
+function paysHtml(pays,l){return `<h2>${UI[l][5]}</h2><ul class="olist">`+pays.map(p=>`<li><b dir="auto">${esc(p.method)}</b>${p.holder?`<p>${UI[l][6]}: <bdi>${esc(p.holder)}</bdi></p>`:''}${p.number?`<p>${UI[l][7]}: <bdi dir="ltr" class="acct">${esc(p.number)}</bdi></p>`:''}${p.note?`<p dir="auto">${esc(p.note)}</p>`:''}</li>`).join('')+`</ul><p><small>${UI[l][8]}</small></p>`;}
+const COLORS=['bg','card','ink','acc','btn'];
+const HEX=/^#[0-9a-fA-F]{6}$/;
+const onColor=c=>{const[r,g,b]=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.179?'#160d05':'#ffffff'};
+function colorCss(c,t){if(!c)return'';const s=t==='cream'?'html[data-theme=cream]':'html:not([data-theme=cream])';let o='';
+  const ok=k=>HEX.test(c[k]||'');
+  if(ok('bg'))o+=`${s}{--bg:${c.bg}}${s},${s} body,${s} #app{background:${c.bg}!important}`;
+  if(ok('card'))o+=`${s}{--card:${c.card}}`;
+  if(ok('ink'))o+=`${s}{--ink:${c.ink}}${s} .agency-home .hero h1{color:${c.ink}!important}`;
+  if(ok('acc'))o+=`${s}{--acc:${c.acc};--acc2:${c.acc};--on:${onColor(c.acc)}}${s} :is(.kick,.pill){color:${c.acc}!important}${s} .agency-home .hero h1 em{color:${c.acc}!important;-webkit-text-fill-color:${c.acc};background:none!important}`;
+  if(ok('btn'))o+=`${s} :is(.btn:not(.line),.go,.pick .send,.ask .btn,.langs a[aria-current]){background:${c.btn}!important;border-color:${c.btn}!important;color:${onColor(c.btn)}!important}`;
+  return o;}
+const colorsOf=async db=>{try{return JSON.parse(await get(db,'colors')||'{}')}catch{return{}}};
 
 // Website assistant: Workers AI free allocation. Conversations are never stored.
 const MODELS=['@cf/google/gemma-4-26b-a4b-it','@cf/qwen/qwen3-30b-a3b-fp8','@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
@@ -58,7 +93,8 @@ async function assistant(db,env,body,ip){
   if(mine.n>=20||all.n>=300)return J({error:'rate'},429);
   await db.prepare('DELETE FROM chats WHERE at<?').bind(now-864e5).run();
   await db.prepare('INSERT INTO chats(ip,at) VALUES(?,?)').bind(ip,now).run();
-  const info=(await get(db,'info'))||'';
+  const plans=(await items(db,'plan')).filter(p=>p.visible);
+  const info=[(await get(db,'info'))||'',plans.length?'الباقات المعلنة:\n'+plans.map(p=>`${p.name.ar}: ${price(p,'ar')}. ${p.features.ar||''}`).join('\n'):''].filter(Boolean).join('\n');
   const qlang=/[\u0600-\u06ff]/.test(q.content)?'ar':/[\u4e00-\u9fff]/.test(q.content)?'zh':lang;
   if(PRICE_Q.test(q.content)&&!MONEY.test(info))return J({reply:PRICE_A[qlang]});
   if(!env.AI)return J({error:'ai'},503);
@@ -189,6 +225,28 @@ async function api(req,env,path,ctx){
   }
   if(path==='admin/push-test'&&m==='POST')return J({sent:await notify(db,new URL(req.url).origin)});
   if(path==='admin/theme'&&m==='POST'){if(!THEMES.includes(body.theme))return J({error:'fields'},400);await put(db,'theme',body.theme);return J({ok:true});}
+  if(path==='admin/texts'){
+    if(m==='GET')return J({texts:Object.fromEntries((await db.prepare('SELECT k,v FROM texts').all()).results.map(r=>[r.k,r.v]))});
+    if(m==='POST'){const k=String(body.k||''),v=clean(body.v,1000);if(!/^t[0-9a-f]{10}$/.test(k))return J({error:'fields'},400);
+      if(v){const n=await db.prepare('SELECT COUNT(*) n FROM texts').first();if(n.n>=2000)return J({error:'large'},413);await db.prepare('INSERT INTO texts(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,v).run();}
+      else await db.prepare('DELETE FROM texts WHERE k=?').bind(k).run();
+      return J({ok:true});}
+  }
+  if(path==='admin/colors'){
+    if(m==='GET')return J({colors:await colorsOf(db)});
+    if(m==='POST'){if(!THEMES.includes(body.theme))return J({error:'fields'},400);const all=await colorsOf(db);
+      const c=Object.fromEntries(COLORS.filter(k=>HEX.test(body.colors?.[k]||'')).map(k=>[k,body.colors[k]]));
+      if(Object.keys(c).length)all[body.theme]=c;else delete all[body.theme];await put(db,'colors',JSON.stringify(all));return J({ok:true});}
+  }
+  if(path==='admin/items'){
+    if(m==='GET')return J({plans:await items(db,'plan'),pays:await items(db,'pay')});
+    if(m==='POST'){const v=cleanItem(body.kind,body.data);if(!v)return J({error:'fields'},400);
+      if(body.id)await db.prepare('UPDATE items SET data=? WHERE id=? AND kind=?').bind(JSON.stringify(v),Number(body.id),body.kind).run();
+      else{const n=await db.prepare('SELECT COUNT(*) n FROM items WHERE kind=?').bind(body.kind).first();if(n.n>=12)return J({error:'large'},413);
+        await db.prepare('INSERT INTO items(kind,data) VALUES(?,?)').bind(body.kind,JSON.stringify(v)).run();}
+      return J({ok:true});}
+    if(m==='DELETE'){await db.prepare('DELETE FROM items WHERE id=?').bind(Number(body.id)).run();return J({ok:true});}
+  }
   if(path==='admin/notice'&&m==='POST'){await put(db,'notice',clean(body.notice,200));return J({ok:true});}
   return J({error:'not found'},404);
 }
@@ -199,16 +257,27 @@ async function page(req,env,u){
   const fresh=new Request(req);fresh.headers.delete('if-none-match');fresh.headers.delete('if-modified-since');
   const r=await env.ASSETS.fetch((req.headers.get('accept')||'').includes('text/html')?fresh:req);
   if(!(r.headers.get('content-type')||'').includes('text/html'))return r;
-  let t=u.searchParams.get('theme');
-  if(!THEMES.includes(t)){try{t=env.DB?await theme(env.DB):'dark'}catch{t='dark'}}
+  let t=u.searchParams.get('theme'),colors={},texts=new Map(),plans=[],pays=[];
+  if(env.DB){try{
+    if(!ready){await env.DB.batch(SCHEMA.map(x=>env.DB.prepare(x)));ready=true;}
+    if(!THEMES.includes(t))t=await theme(env.DB);
+    if(!u.pathname.startsWith('/admin')){colors=await colorsOf(env.DB);
+      texts=new Map((await env.DB.prepare('SELECT k,v FROM texts').all()).results.map(x=>[x.k,x.v]));
+      plans=(await items(env.DB,'plan')).filter(p=>p.visible);pays=(await items(env.DB,'pay')).filter(p=>p.visible);}
+  }catch(e){console.log('page',e.message)}}
+  if(!THEMES.includes(t))t='dark';
   const h=new Headers(r.headers);h.delete('etag');h.set('cache-control','no-store');
   const out=new Response(r.body,{status:r.status,headers:h});
-  if(t!=='cream')return out;
-  return new HTMLRewriter()
-    .on('html',{element(e){e.setAttribute('data-theme','cream')}})
-    .on('meta[name="theme-color"]',{element(e){e.setAttribute('content','#f6f0e6')}})
-    .on('img[src$="logo-light.webp"]',{element(e){e.setAttribute('src',e.getAttribute('src').replace('logo-light','logo-dark'))}})
-    .transform(out);
+  const css=colorCss(colors[t],t);let lang='ar';
+  const rw=new HTMLRewriter().on('html',{element(e){const l=e.getAttribute('lang');if(LANGS.includes(l))lang=l;if(t==='cream')e.setAttribute('data-theme','cream')}});
+  if(t==='cream')rw.on('meta[name="theme-color"]',{element(e){e.setAttribute('content',colors.cream?.bg||'#f6f0e6')}})
+    .on('img[src$="logo-light.webp"]',{element(e){e.setAttribute('src',e.getAttribute('src').replace('logo-light','logo-dark'))}});
+  if(css)rw.on('body',{element(e){e.append(`<style>${css}</style>`,{html:true})}});
+  if(texts.size)rw.on('[data-t]',{element(e){const v=texts.get(e.getAttribute('data-t'));if(v===undefined)return;e.setInnerContent(v);if(e.getAttribute('data-shimmer')!==null)e.setAttribute('data-shimmer',v)}});
+  if(plans.length||pays.length)rw.on('a.plink',{element(e){e.removeAttribute('hidden')}});
+  if(plans.length)rw.on('#plans',{element(e){e.setInnerContent(plansHtml(plans,lang),{html:true})}});
+  if(pays.length)rw.on('#pays',{element(e){e.setInnerContent(paysHtml(pays,lang),{html:true})}});
+  return rw.transform(out);
 }
 export default{async fetch(req,env,ctx){
   const u=new URL(req.url);

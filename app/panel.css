@@ -65,3 +65,8 @@ html[lang=ar] h1[data-h2]{line-height:1.65}
 @media(max-width:360px){h1[data-h2]{font-size:24px}}
 @media(max-width:759px){body:has(>.botbtn) footer{padding-bottom:96px}}
 @media(max-width:759px){body:not(:has(.dock))>.botbtn{bottom:calc(16px + env(safe-area-inset-bottom))}}
+
+.tabs{flex-wrap:wrap}.tabs button{flex:1 1 28%}
+.box.edited{border-color:var(--acc)}
+.adm input[type=color]{min-height:46px;padding:4px}
+.adm details summary{min-height:40px;cursor:pointer}

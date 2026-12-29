@@ -11,7 +11,7 @@ async function boot(){const s=await api('admin/state');setup=!s.setup;$('#auth')
 $('#auth').onsubmit=async e=>{e.preventDefault();say('');const p=$('#pw').value;if(setup&&p!==$('#pw2').value)return say('الكلمتان غير متطابقتين.');
  await api(setup?'admin/setup':'admin/login','POST',{password:p});e.target.reset();boot()};
 $('#logout').onclick=async()=>{await api('admin/logout','POST',{});say('');$('#orders').textContent='';boot()};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','texts','plans','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works')loadWorks();if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','texts','plans','cust','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works')loadWorks();if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems();if(b.dataset.t==='cust')loadCust()});
 async function loadOrders(){orders=(await api('admin/orders')).orders;draw()}
 const wa=p=>{let d=p.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===9&&d[0]==='7')d='967'+d;return 'https://wa.me/'+d};
 function draw(){const f=$('#filter').value,st=$('#stats');st.textContent='';
@@ -59,7 +59,7 @@ $('#botF').onsubmit=async e=>{e.preventDefault();await api('admin/assistant','PO
 $('#themeF').onsubmit=async e=>{e.preventDefault();await api('admin/theme','POST',{theme:e.target.theme.value});say('تغير شكل الموقع. حدّث صفحة الموقع لتراه.')};
 $('#noticeF').onsubmit=async e=>{e.preventDefault();await api('admin/notice','POST',{notice:e.target.notice.value});say('تم الحفظ.')};
 $('#passF').onsubmit=async e=>{e.preventDefault();await api('admin/password','POST',{current:e.target.current.value,next:e.target.next.value});e.target.reset();say('تغيرت كلمة السر.')};
-const PAGE={index:'الرئيسية',work:'أعمالنا',services:'خدماتنا',about:'من نحن',contact:'تواصل',privacy:'الخصوصية',plans:'الباقات',order:'اطلب خدمة',companies:'للشركات',portfolio:'أعمالي'};
+const PAGE={index:'الرئيسية',work:'أعمالنا',services:'خدماتنا',about:'من نحن',contact:'تواصل',privacy:'الخصوصية',plans:'الباقات',account:'حسابي',chat:'نافذة المساعد',auto:'الرسائل التلقائية',order:'اطلب خدمة',companies:'للشركات',portfolio:'أعمالي'};
 let allTexts=null,over={};
 async function loadTexts(){if(!allTexts)allTexts=await(await fetch('/texts.json')).json();over=(await api('admin/texts')).texts;pages()}
 function pages(){const s=$('#tPage'),cur=s.value;s.textContent='';const have=new Set(allTexts[$('#tLang').value].flatMap(x=>x.p));for(const[k,n]of Object.entries(PAGE))if(have.has(k))s.append(el('option',{value:k},n));if(have.has(cur))s.value=cur;drawTexts()}
@@ -68,7 +68,7 @@ function drawTexts(){const q=$('#tFind').value.trim().toLowerCase(),page=$('#tPa
  if(!list.length)box.append(el('p',{class:'empty'},'لا توجد نتائج.'));
  for(const x of list){const a=el('textarea',{rows:String(Math.min(5,Math.ceil(x.t.length/34)||1)),maxlength:'1000',dir:'auto'});a.value=over[x.k]??x.t;
   const save=async v=>{await api('admin/texts','POST',{k:x.k,v});if(v)over[x.k]=v;else delete over[x.k];drawTexts();say(v?'تم حفظ النص.':'رجع النص الأصلي.')};
-  box.append(el('div',{class:'box'+(x.k in over?' edited':'')},el('label',{},x.t.length>60?x.t.slice(0,60)+'…':x.t,a),
+  box.append(el('div',{class:'box'+(x.k in over?' edited':'')},el('label',{},(x.h?x.h+': ':'')+(x.t.length>60?x.t.slice(0,60)+'…':x.t),a),
    el('div',{class:'row'},el('button',{type:'button',class:'mini',onclick:()=>save(a.value.trim()===x.t?'':a.value.trim())},'حفظ'),x.k in over?el('button',{type:'button',class:'mini',onclick:()=>save('')},'الأصلي'):null)))}}
 $('#tLang').onchange=pages;$('#tPage').onchange=()=>{$('#tFind').value='';drawTexts()};$('#tFind').oninput=drawTexts;
 const L2=['en','zh','tr','es'];
@@ -94,4 +94,12 @@ async function loadColors(){colors=(await api('admin/colors')).colors;fill()}
 $('#colorF').theme.onchange=fill;$('#colorF').oninput=contrast;
 $('#colorF').onsubmit=async e=>{e.preventDefault();const f=e.target,t=f.theme.value;const c=Object.fromEntries(Object.keys(DEF[t]).filter(k=>f[k].value!==DEF[t][k]).map(k=>[k,f[k].value]));await api('admin/colors','POST',{theme:t,colors:c});say('تم حفظ الألوان.');loadColors()};
 $('#colorReset').onclick=async()=>{await api('admin/colors','POST',{theme:$('#colorF').theme.value,colors:null});say('رجعت الألوان الأصلية.');loadColors()};
+async function loadCust(){const d=await api('admin/customers');$('#signup').checked=d.signup;
+ $('#custList').replaceChildren(...(d.customers.length?d.customers.map(c=>{const pw=el('input',{type:'text',minlength:'8',maxlength:'128',autocomplete:'off',dir:'ltr'});
+  return el('article',{class:'order'},el('h3',{},c.name),el('p',{class:'meta'},'الطلبات: '+c.orders+' · سجّل في '+new Date(c.created).toLocaleDateString('ar-EG-u-nu-latn')),
+   el('p',{},el('a',{href:wa(c.phone),target:'_blank',rel:'noopener',class:'walink'},'واتساب: '),el('bdi',{dir:'ltr'},'+'+c.phone)),
+   el('label',{},'كلمة سر جديدة له (8 أحرف على الأقل)',pw),
+   el('div',{class:'row'},el('button',{type:'button',class:'mini',onclick:async()=>{await api('admin/customers','POST',{id:c.id,password:pw.value});pw.value='';say('تغيرت كلمة سر العميل.')}},'غيّر كلمة السر'),
+    el('button',{type:'button',class:'mini danger',onclick:async()=>{if(confirm('حذف حساب «'+c.name+'»؟ طلباته تبقى عندك.')){await api('admin/customers','DELETE',{id:c.id});loadCust()}}},'حذف الحساب')))}):[el('p',{class:'empty'},'لا توجد حسابات بعد.')]))}
+$('#signup').onchange=async e=>{await api('admin/signup','POST',{on:e.target.checked});say(e.target.checked?'التسجيل مفتوح.':'التسجيل متوقف.')};
 boot().catch(()=>say('تعذر الاتصال بالخادم.'));})();

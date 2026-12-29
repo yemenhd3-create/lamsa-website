@@ -10,8 +10,13 @@ const SCHEMA=[
 `CREATE TABLE IF NOT EXISTS chats(ip TEXT,at INTEGER)`,
 `CREATE TABLE IF NOT EXISTS subs(endpoint TEXT PRIMARY KEY,created INTEGER)`,
 `CREATE TABLE IF NOT EXISTS texts(k TEXT PRIMARY KEY,v TEXT)`,
-`CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,data TEXT)`];
+`CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,data TEXT)`,
+`CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,name TEXT,phone TEXT UNIQUE,pass TEXT)`,
+`CREATE TABLE IF NOT EXISTS csessions(h TEXT PRIMARY KEY,cid INTEGER,expires INTEGER)`];
 let ready=false;
+async function init(db){if(ready)return;await db.batch(SCHEMA.map(x=>db.prepare(x)));
+  try{await db.prepare('ALTER TABLE orders ADD COLUMN customer_id INTEGER').run()}catch(e){if(!/duplicate column/i.test(e.message))throw e}
+  ready=true;}
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
@@ -41,16 +46,17 @@ function cleanItem(kind,d){d=d&&typeof d==='object'?d:{};
     return v.name.ar?v:null;}
   if(kind==='pay'){const v={method:clean(d.method,60),holder:clean(d.holder,80),number:clean(d.number,60),note:clean(d.note,200),visible:!!d.visible};return v.method?v:null;}
   return null;}
+// defaults; the panel can override each one (key u.plan.<lang>.<n> / u.price.<lang>.0)
 const UI={ar:['ريال يمني','ريال سعودي','دولار','السعر عند الطلب','اطلب هذه الباقة','طرق الدفع','صاحب الحساب','رقم الحساب','التحويل يتم خارج الموقع بعد الاتفاق معنا.'],
 en:['YER','SAR','USD','Price on request','Request this plan','Payment methods','Account holder','Account number','Transfers are made outside the site, after we agree.'],
 zh:['也门里亚尔','沙特里亚尔','美元','价格面议','咨询此套餐','付款方式','户名','账号','双方确认后在网站外转账。'],
 tr:['YER','SAR','USD','Fiyat için sorun','Bu paketi isteyin','Ödeme yöntemleri','Hesap sahibi','Hesap numarası','Ödeme, anlaştıktan sonra site dışında yapılır.'],
 es:['YER','SAR','USD','Precio a consultar','Pedir este plan','Formas de pago','Titular','Número de cuenta','La transferencia se hace fuera del sitio, tras acordarlo.']};
-const price=(p,l)=>p.show&&p.price?p.price+' '+UI[l][['YER','SAR','USD'].indexOf(p.currency)]:UI[l][3];
-function plansHtml(plans,l){const own=(o)=>o[l]?`${esc(o[l])}`:`<span lang="ar" dir="rtl">${esc(o.ar||'')}</span>`;
+const price=(p,l,w=UI[l])=>p.show&&p.price?p.price+' '+w[['YER','SAR','USD'].indexOf(p.currency)]:w[3];
+function plansHtml(plans,l,w){const own=(o)=>o[l]?`${esc(o[l])}`:`<span lang="ar" dir="rtl">${esc(o.ar||'')}</span>`;
   const order=l==='ar'?'/order':'/lang/order-'+l;
-  return '<ul class="olist plans">'+plans.map(p=>`<li><b>${own(p.name)}</b><em class="price">${esc(price(p,l))}</em>${(p.features[l]||p.features.ar)?`<p class="feat">${own(p.features[l]?p.features:{ar:p.features.ar})}</p>`:''}<a class="more" href="${order}">${UI[l][4]}</a></li>`).join('')+'</ul>';}
-function paysHtml(pays,l){return `<h2>${UI[l][5]}</h2><ul class="olist">`+pays.map(p=>`<li><b dir="auto">${esc(p.method)}</b>${p.holder?`<p>${UI[l][6]}: <bdi>${esc(p.holder)}</bdi></p>`:''}${p.number?`<p>${UI[l][7]}: <bdi dir="ltr" class="acct">${esc(p.number)}</bdi></p>`:''}${p.note?`<p dir="auto">${esc(p.note)}</p>`:''}</li>`).join('')+`</ul><p><small>${UI[l][8]}</small></p>`;}
+  return '<ul class="olist plans">'+plans.map(p=>`<li><b>${own(p.name)}</b><em class="price">${esc(price(p,l,w))}</em>${(p.features[l]||p.features.ar)?`<p class="feat">${own(p.features[l]?p.features:{ar:p.features.ar})}</p>`:''}<a class="more" href="${order}">${esc(w[4])}</a></li>`).join('')+'</ul>';}
+function paysHtml(pays,l,w){w=w.map(esc);return `<h2>${w[5]}</h2><ul class="olist">`+pays.map(p=>`<li><b dir="auto">${esc(p.method)}</b>${p.holder?`<p>${w[6]}: <bdi>${esc(p.holder)}</bdi></p>`:''}${p.number?`<p>${w[7]}: <bdi dir="ltr" class="acct">${esc(p.number)}</bdi></p>`:''}${p.note?`<p dir="auto">${esc(p.note)}</p>`:''}</li>`).join('')+`</ul><p><small>${w[8]}</small></p>`;}
 const COLORS=['bg','card','ink','acc','btn'];
 const HEX=/^#[0-9a-fA-F]{6}$/;
 const onColor=c=>{const[r,g,b]=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.179?'#160d05':'#ffffff'};
@@ -62,7 +68,60 @@ function colorCss(c,t){if(!c)return'';const s=t==='cream'?'html[data-theme=cream
   if(ok('acc'))o+=`${s}{--acc:${c.acc};--acc2:${c.acc};--on:${onColor(c.acc)}}${s} :is(.kick,.pill){color:${c.acc}!important}${s} .agency-home .hero h1 em{color:${c.acc}!important;-webkit-text-fill-color:${c.acc};background:none!important}`;
   if(ok('btn'))o+=`${s} :is(.btn:not(.line),.go,.pick .send,.ask .btn,.langs a[aria-current]){background:${c.btn}!important;border-color:${c.btn}!important;color:${onColor(c.btn)}!important}`;
   return o;}
+const amp=s=>s.replace(/&/g,'&amp;');
+const unesc=s=>String(s).replace(/&quot;/g,'"').replace(/&#x27;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+// data-tk lists which attributes of an element carry wording, and the key of each
+function rewording(e,texts){let map;try{map=JSON.parse(unesc(e.getAttribute('data-tk')))}catch{return}
+  let msg=null;
+  for(const[attr,k]of Object.entries(map)){const v=texts.get(k);if(v===undefined)continue;
+    if(attr==='wa'){const u=e.getAttribute('href');if(u)e.setAttribute('href',u.replace(/text=[^&]*/,()=>'text='+encodeURIComponent(v)));}
+    else if(attr.startsWith('data-msg.')){msg=msg||JSON.parse(unesc(e.getAttribute('data-msg')));msg[attr.slice(9)]=v;}
+    else e.setAttribute(attr,amp(v));}
+  if(msg)e.setAttribute('data-msg',amp(JSON.stringify(msg)));}
 const colorsOf=async db=>{try{return JSON.parse(await get(db,'colors')||'{}')}catch{return{}}};
+
+// Customer accounts: WhatsApp number + password. The number is not verified, so an account
+// only ever shows orders sent while signed in to it.
+const phoneId=v=>{let d=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===9&&d[0]==='7')d='967'+d;return d.length>=8&&d.length<=15?d:''};
+const cpass=p=>typeof p==='string'&&p.length>=8&&p.length<=128;
+const hashPass=async p=>{const salt=rand();return salt+':'+await pbk(p,salt)};
+const passOk=async(p,stored)=>{const[salt,h]=String(stored||':').split(':');return (await pbk(String(p||''),salt))===h&&!!h};
+async function customer(db,req){const m=(req.headers.get('cookie')||'').match(/(?:^|;\s*)__Host-lamsac=([a-f0-9]{64})/);if(!m)return null;
+  const h=await sha(m[1]);const r=await db.prepare('SELECT c.id,c.name,c.phone,s.h FROM csessions s JOIN customers c ON c.id=s.cid WHERE s.h=? AND s.expires>?').bind(h,Date.now()).first();return r||null;}
+const ccookie=(v,age)=>({'set-cookie':`__Host-lamsac=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`});
+async function csign(db,cid){const t=rand();await db.prepare('DELETE FROM csessions WHERE expires<?').bind(Date.now()).run();
+  await db.prepare('INSERT INTO csessions(h,cid,expires) VALUES(?,?,?)').bind(await sha(t),cid,Date.now()+30*864e5).run();
+  return J({ok:true},200,ccookie(t,30*86400));}
+async function tooMany(db,key,n,ms){return (await db.prepare('SELECT COUNT(*) n FROM fails WHERE ip=? AND at>?').bind(key,Date.now()-ms).first()).n>=n}
+const mark=(db,key)=>db.prepare('INSERT INTO fails(ip,at) VALUES(?,?)').bind(key,Date.now()).run();
+async function account(db,req,path,m,body,ip){
+  const me=await customer(db,req);
+  if(path==='account/me'&&m==='GET'){
+    if(!me)return J({authed:false,signup:(await get(db,'signup'))!=='off'});
+    const orders=(await db.prepare('SELECT id,created,service,status FROM orders WHERE customer_id=? ORDER BY id DESC LIMIT 50').bind(me.id).all()).results;
+    return J({authed:true,name:me.name,phone:me.phone,orders});}
+  if(path==='account/register'&&m==='POST'){
+    if((await get(db,'signup'))==='off')return J({error:'off'},403);
+    if(body.website)return J({ok:true});
+    const name=clean(body.name,80),phone=phoneId(body.phone);
+    if(name.length<2||!phone)return J({error:'fields'},400);
+    if(!cpass(body.password))return J({error:'weak'},400);
+    if(await tooMany(db,'r'+ip,5,36e5))return J({error:'locked'},429);
+    await mark(db,'r'+ip);
+    if(await db.prepare('SELECT id FROM customers WHERE phone=?').bind(phone).first())return J({error:'exists'},409);
+    const r=await db.prepare('INSERT INTO customers(created,name,phone,pass) VALUES(?,?,?,?)').bind(Date.now(),name,phone,await hashPass(body.password)).run();
+    return csign(db,r.meta.last_row_id);}
+  if(path==='account/login'&&m==='POST'){
+    const phone=phoneId(body.phone);
+    if(await tooMany(db,'c'+ip,10,9e5)||await tooMany(db,'p'+phone,8,9e5))return J({error:'locked'},429);
+    const c=phone&&await db.prepare('SELECT id,pass FROM customers WHERE phone=?').bind(phone).first();
+    if(!c||!(await passOk(body.password,c.pass))){await mark(db,'c'+ip);await mark(db,'p'+phone);return J({error:'wrong'},401);}
+    return csign(db,c.id);}
+  if(!me)return J({error:'auth'},401);
+  if(path==='account/logout'&&m==='POST'){await db.prepare('DELETE FROM csessions WHERE h=?').bind(me.h).run();return J({ok:true},200,ccookie('',0));}
+  if(path==='account/delete'&&m==='POST'){await removeCustomer(db,me.id);return J({ok:true},200,ccookie('',0));}
+  return J({error:'not found'},404);}
+async function removeCustomer(db,id){await db.batch([db.prepare('UPDATE orders SET customer_id=NULL WHERE customer_id=?').bind(id),db.prepare('DELETE FROM csessions WHERE cid=?').bind(id),db.prepare('DELETE FROM customers WHERE id=?').bind(id)]);}
 
 // Website assistant: Workers AI free allocation. Conversations are never stored.
 const MODELS=['@cf/google/gemma-4-26b-a4b-it','@cf/qwen/qwen3-30b-a3b-fp8','@cf/meta/llama-3.3-70b-instruct-fp8-fast'];
@@ -96,7 +155,8 @@ async function assistant(db,env,body,ip){
   const plans=(await items(db,'plan')).filter(p=>p.visible);
   const info=[(await get(db,'info'))||'',plans.length?'الباقات المعلنة:\n'+plans.map(p=>`${p.name.ar}: ${price(p,'ar')}. ${p.features.ar||''}`).join('\n'):''].filter(Boolean).join('\n');
   const qlang=/[\u0600-\u06ff]/.test(q.content)?'ar':/[\u4e00-\u9fff]/.test(q.content)?'zh':lang;
-  if(PRICE_Q.test(q.content)&&!MONEY.test(info))return J({reply:PRICE_A[qlang]});
+  const priceA=(await db.prepare('SELECT v FROM texts WHERE k=?').bind('u.price.'+qlang+'.0').first())?.v||PRICE_A[qlang];
+  if(PRICE_Q.test(q.content)&&!MONEY.test(info))return J({reply:priceA});
   if(!env.AI)return J({error:'ai'},503);
   const system=`أنت المساعد الآلي في موقع وكالة لمسة. رد بلغة الزائر نفسها، باختصار (جملتان إلى أربع)، بأسلوب ودود وبسيط، ودون تنسيق markdown ولا روابط.
 استعمل فقط المعلومات أدناه. ممنوع اختراع أسعار أو مدد تسليم أو عروض أو عملاء أو أرقام أو وعود. إن لم تجد الجواب فقل إنك لا تعرف واقترح سؤالنا على واتساب.
@@ -109,7 +169,7 @@ ${FACTS}${info?'\n\nمعلومات إضافية من المدير:\n'+info:''}`;
     const r=await env.AI.run(model,{messages:[{role:'system',content:system},...msgs],max_tokens:400,temperature:0.3,chat_template_kwargs:{enable_thinking:false,thinking:false}});
     let t=String(r?.response??r?.choices?.[0]?.message?.content??'').replace(/<think>[\s\S]*?(<\/think>|$)/g,'').replace(/\*\*|^#+\s*/gm,'').replace(/https?:\/\/\S+/g,'').trim();
     if(!t)continue;
-    if(MONEY.test(t)&&!MONEY.test(info))t=PRICE_A[qlang];
+    if(MONEY.test(t)&&!MONEY.test(info))t=priceA;
     return J({reply:t.slice(0,900)});
   }catch(e){console.log('ai',model,e.message)}}
   return J({error:'ai'},503);
@@ -137,7 +197,7 @@ export async function notify(db,origin){
   return sent;}
 async function api(req,env,path,ctx){
   const db=env.DB;if(!db)return J({error:'db'},503);
-  if(!ready){await db.batch(SCHEMA.map(s=>db.prepare(s)));ready=true;}
+  await init(db);
   const m=req.method;let body={};
   if(m!=='GET'){
     const o=req.headers.get('origin');if(o!==new URL(req.url).origin)return J({error:'origin'},403);
@@ -150,7 +210,8 @@ async function api(req,env,path,ctx){
   if(path==='public'&&m==='GET'){
     const works=(await db.prepare('SELECT vid,short,name,label,cat FROM works ORDER BY created').all()).results;
     const hidden=(await db.prepare('SELECT vid FROM hidden').all()).results.map(r=>r.vid);
-    return J({works,hidden,notice:(await get(db,'notice'))||'',assistant:(await get(db,'assistant'))!=='off',theme:await theme(db)});
+    const ui=Object.fromEntries((await db.prepare("SELECT k,v FROM texts WHERE k LIKE 'u.%'").all()).results.map(x=>[x.k,x.v]));
+    return J({ui,works,hidden,notice:(await get(db,'notice'))||'',assistant:(await get(db,'assistant'))!=='off',theme:await theme(db)});
   }
   if(path==='orders'&&m==='POST'){
     if(body.website)return J({ok:true});
@@ -161,10 +222,12 @@ async function api(req,env,path,ctx){
     const c=await db.prepare('SELECT COUNT(*) n FROM orders WHERE ip=? AND created>?').bind(ip,now-36e5).first();
     const all=await db.prepare('SELECT COUNT(*) n FROM orders WHERE created>?').bind(now-864e5).first();
     if(c.n>=5||all.n>=200)return J({error:'rate'},429);
-    const r=await db.prepare('INSERT INTO orders(created,name,phone,business,service,details,ip) VALUES(?,?,?,?,?,?,?)').bind(now,name,phone,business,service,details,ip).run();
+    const me=await customer(db,req);
+    const r=await db.prepare('INSERT INTO orders(created,name,phone,business,service,details,ip,customer_id) VALUES(?,?,?,?,?,?,?,?)').bind(now,name,phone,business,service,details,ip,me?.id??null).run();
     const n=notify(db,new URL(req.url).origin).catch(()=>{});if(ctx?.waitUntil)ctx.waitUntil(n);
     return J({ok:true,id:r.meta.last_row_id});
   }
+  if(path.startsWith('account/'))return account(db,req,path,m,body,ip);
   if(path==='chat'&&m==='POST')return assistant(db,env,body,ip);
   const hash=await get(db,'password');
   if(path==='admin/state'&&m==='GET')return J({setup:!!hash,authed:!!(await session(db,req))});
@@ -227,11 +290,18 @@ async function api(req,env,path,ctx){
   if(path==='admin/theme'&&m==='POST'){if(!THEMES.includes(body.theme))return J({error:'fields'},400);await put(db,'theme',body.theme);return J({ok:true});}
   if(path==='admin/texts'){
     if(m==='GET')return J({texts:Object.fromEntries((await db.prepare('SELECT k,v FROM texts').all()).results.map(r=>[r.k,r.v]))});
-    if(m==='POST'){const k=String(body.k||''),v=clean(body.v,1000);if(!/^t[0-9a-f]{10}$/.test(k))return J({error:'fields'},400);
+    if(m==='POST'){const k=String(body.k||''),v=clean(body.v,1000);if(!/^(t[0-9a-f]{10}|u\.[a-z]+\.[a-z]{2}(\.\d+){1,2})$/.test(k))return J({error:'fields'},400);
       if(v){const n=await db.prepare('SELECT COUNT(*) n FROM texts').first();if(n.n>=2000)return J({error:'large'},413);await db.prepare('INSERT INTO texts(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,v).run();}
       else await db.prepare('DELETE FROM texts WHERE k=?').bind(k).run();
       return J({ok:true});}
   }
+  if(path==='admin/customers'){
+    if(m==='GET')return J({signup:(await get(db,'signup'))!=='off',customers:(await db.prepare('SELECT c.id,c.created,c.name,c.phone,(SELECT COUNT(*) FROM orders o WHERE o.customer_id=c.id) orders FROM customers c ORDER BY c.id DESC LIMIT 500').all()).results});
+    if(m==='POST'){if(!cpass(body.password))return J({error:'weak'},400);const id=Number(body.id);
+      await db.batch([db.prepare('UPDATE customers SET pass=? WHERE id=?').bind(await hashPass(body.password),id),db.prepare('DELETE FROM csessions WHERE cid=?').bind(id)]);return J({ok:true});}
+    if(m==='DELETE'){await removeCustomer(db,Number(body.id));return J({ok:true});}
+  }
+  if(path==='admin/signup'&&m==='POST'){await put(db,'signup',body.on?'on':'off');return J({ok:true});}
   if(path==='admin/colors'){
     if(m==='GET')return J({colors:await colorsOf(db)});
     if(m==='POST'){if(!THEMES.includes(body.theme))return J({error:'fields'},400);const all=await colorsOf(db);
@@ -259,7 +329,7 @@ async function page(req,env,u){
   if(!(r.headers.get('content-type')||'').includes('text/html'))return r;
   let t=u.searchParams.get('theme'),colors={},texts=new Map(),plans=[],pays=[];
   if(env.DB){try{
-    if(!ready){await env.DB.batch(SCHEMA.map(x=>env.DB.prepare(x)));ready=true;}
+    await init(env.DB);
     if(!THEMES.includes(t))t=await theme(env.DB);
     if(!u.pathname.startsWith('/admin')){colors=await colorsOf(env.DB);
       texts=new Map((await env.DB.prepare('SELECT k,v FROM texts').all()).results.map(x=>[x.k,x.v]));
@@ -273,10 +343,14 @@ async function page(req,env,u){
   if(t==='cream')rw.on('meta[name="theme-color"]',{element(e){e.setAttribute('content',colors.cream?.bg||'#f6f0e6')}})
     .on('img[src$="logo-light.webp"]',{element(e){e.setAttribute('src',e.getAttribute('src').replace('logo-light','logo-dark'))}});
   if(css)rw.on('body',{element(e){e.append(`<style>${css}</style>`,{html:true})}});
-  if(texts.size)rw.on('[data-t]',{element(e){const v=texts.get(e.getAttribute('data-t'));if(v===undefined)return;e.setInnerContent(v);if(e.getAttribute('data-shimmer')!==null)e.setAttribute('data-shimmer',v)}});
+  if(texts.size)rw.on('[data-t]',{element(e){const v=texts.get(e.getAttribute('data-t'));if(v===undefined)return;
+      if(e.tagName==='meta')return void e.setAttribute('content',amp(v));
+      e.setInnerContent(v);if(e.getAttribute('data-shimmer')!==null)e.setAttribute('data-shimmer',amp(v))}})
+    .on('[data-tk]',{element(e){rewording(e,texts)}});
   if(plans.length||pays.length)rw.on('a.plink',{element(e){e.removeAttribute('hidden')}});
-  if(plans.length)rw.on('#plans',{element(e){e.setInnerContent(plansHtml(plans,lang),{html:true})}});
-  if(pays.length)rw.on('#pays',{element(e){e.setInnerContent(paysHtml(pays,lang),{html:true})}});
+  const words=l=>UI[l].map((x,i)=>texts.get('u.plan.'+l+'.'+i)??x);
+  if(plans.length)rw.on('#plans',{element(e){e.setInnerContent(plansHtml(plans,lang,words(lang)),{html:true})}});
+  if(pays.length)rw.on('#pays',{element(e){e.setInnerContent(paysHtml(pays,lang,words(lang)),{html:true})}});
   return rw.transform(out);
 }
 export default{async fetch(req,env,ctx){

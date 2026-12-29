@@ -11,7 +11,7 @@
 <label id="pw2wrap" hidden>أعد كتابتها<input id="pw2" type="password" autocomplete="new-password"></label>
 <button class="go" id="authGo">دخول</button></form>
 <div id="panel" hidden>
-<nav class="tabs"><button type="button" data-t="orders" aria-pressed="true">الطلبات</button><button type="button" data-t="works" aria-pressed="false">الأعمال</button><button type="button" data-t="texts" aria-pressed="false">النصوص</button><button type="button" data-t="plans" aria-pressed="false">الباقات والدفع</button><button type="button" data-t="set" aria-pressed="false">الإعدادات</button></nav>
+<nav class="tabs"><button type="button" data-t="orders" aria-pressed="true">الطلبات</button><button type="button" data-t="works" aria-pressed="false">الأعمال</button><button type="button" data-t="texts" aria-pressed="false">النصوص</button><button type="button" data-t="plans" aria-pressed="false">الباقات والدفع</button><button type="button" data-t="cust" aria-pressed="false">العملاء</button><button type="button" data-t="set" aria-pressed="false">الإعدادات</button></nav>
 <section id="t-orders"><div id="stats" class="stats"></div>
 <div class="row"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="doing">قيد العمل</option><option value="done">منجز</option><option value="cancel">ملغي</option></select><button type="button" id="reload" class="mini">تحديث</button><button type="button" id="csv" class="mini">تنزيل CSV</button></div>
 <div id="orders"></div></section>
@@ -35,6 +35,7 @@
 <form id="payF" class="box"><h3>طريقة دفع</h3><input type="hidden" name="id"><p class="meta">ما تكتبه هنا يراه كل من يفتح الموقع عند تفعيل «أظهرها».</p><label>الطريقة أو اسم المحفظة/البنك<input name="method" required maxlength="60"></label><label>اسم صاحب الحساب<input name="holder" maxlength="80"></label><label>رقم الحساب<input name="number" maxlength="60" dir="ltr"></label><label>ملاحظة<input name="note" maxlength="200"></label>
 <label class="chk"><input type="checkbox" name="visible"> أظهرها في الموقع</label><div class="row"><button class="go">حفظ طريقة الدفع</button><button type="reset" class="mini">طريقة جديدة</button></div></form>
 <div id="payList"></div></section>
+<section id="t-cust" hidden><div class="box"><h3>حسابات العملاء</h3><p class="meta">رقم العميل غير موثّق برسالة، فتأكد منه قبل تغيير كلمة سره.</p><label class="chk"><input type="checkbox" id="signup"> التسجيل مفتوح للزوار</label></div><div id="custList"></div></section>
 <section id="t-set" hidden>
 <form id="themeF" class="box"><h3>شكل الموقع</h3><p>نفس التصميم والترتيب بنمطين من الألوان. الحفظ يغيّره لكل الزوار.</p>
 <label class="chk"><input type="radio" name="theme" value="dark"> الداكن (الحالي)</label>

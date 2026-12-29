@@ -4,10 +4,12 @@ AR=re.compile('[\u0600-\u06ff]')
 LANGS=['ar','en','zh','tr','es']
 NAMES={'ar':'عربي','en':'EN','zh':'中文','tr':'TR','es':'ES'}
 DICT=json.load(open('app/tr.json',encoding='utf-8'))
-PAGES=['work','services','about','contact','privacy','plans']
+PAGES=['work','services','about','contact','privacy','plans','account']
 # client names and the brand stay as written
 KEEP={'مركز عرطات التربة','مركز أقل سعر','كنج السعر المناسب','مركز السعر المناسب','ترند التربة','شي إن التربة','مطعم الشيباني','حلويات الرشيد','مكتب 22 مايو للعقارات','عربي','© 2026 Lamsa · لمسة'}
 ATTRS='alt|aria-label|placeholder|title|content|data-hello|data-products|data-service|data-shop|data-city|data-close|data-open|data-label|data-shimmer'
+
+MINE={'ar':'حسابي','en':'My account','zh':'我的账户','tr':'Hesabım','es':'Mi cuenta'}
 
 def href(page,lang):
     if page=='index': return '/' if lang=='ar' else f'/lang/{lang}.html'
@@ -63,16 +65,46 @@ PLANS=('<section><p class="kick">الأسعار</p><h1 data-h2>الباقات و
  '<div id="plans"><p class="pempty">لم تُعلن الباقات بعد. أرسل طلبك ونرد عليك بالتكلفة.</p></div><div id="pays"></div>'
  '<p class="olink"><a class="go" href="order.html">اطلب خدمة</a></p></section>')
 
-def run(out):
-    site=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+ACCOUNT=('<section><p class="kick">حسابي</p><h1 data-h2>حساب العميل</h1><p>أنشئ حساباً لتتابع طلباتك من هنا.</p>'
+ '<div id="acc"><p id="accOut" role="status"></p>'
+ '<form id="loginF" class="ofrm box" hidden><h2>دخول</h2><label>رقم واتساب<input name="phone" type="tel" required maxlength="30" autocomplete="username" dir="ltr"></label><label>كلمة السر<input name="password" type="password" required maxlength="128" autocomplete="current-password"></label><button class="go">دخول</button></form>'
+ '<form id="regF" class="ofrm box" hidden><h2>حساب جديد</h2><label>اسمك<input name="name" required maxlength="80" autocomplete="name"></label><label>رقم واتساب<input name="phone" type="tel" required maxlength="30" autocomplete="username" dir="ltr" placeholder="+967"></label><label>كلمة السر (8 أحرف على الأقل)<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password"></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="go">أنشئ الحساب</button></form>'
+ '<div id="me" hidden><h2 id="hello"></h2><h3>طلباتي</h3><ul id="my" class="olist"></ul><p class="olink"><a class="go" href="order.html">اطلب خدمة</a></p><div class="row"><button id="bye" class="mini" type="button">خروج</button><button id="del" class="mini" type="button">احذف حسابي</button></div></div>'
+ '<p class="fine">نسيت كلمة السر؟ راسلنا على واتساب ونعيّن لك كلمة جديدة.</p></div></section>')
+AMSG={'ar':dict(wait='لحظة…',fields='اكتب اسمك ورقماً صحيحاً.',weak='كلمة السر 8 أحرف على الأقل.',wrong='الرقم أو كلمة السر غير صحيحة.',locked='محاولات كثيرة. حاول لاحقاً.',exists='لهذا الرقم حساب. ادخل به أو راسلنا.',off='التسجيل متوقف حالياً.',fail='تعذر الاتصال. حاول مرة أخرى.',hello='أهلاً',none='لا توجد طلبات بعد. الطلبات التي ترسلها وأنت داخل حسابك تظهر هنا.',new='جديد',doing='قيد العمل',done='منجز',cancel='ملغي',confirm='حذف حسابك نهائياً؟',deleted='حُذف الحساب.'),
+'en':dict(wait='One moment…',fields='Enter your name and a valid number.',weak='The password needs at least 8 characters.',wrong='Wrong number or password.',locked='Too many attempts. Try later.',exists='This number already has an account. Sign in or message us.',off='Sign-up is closed for now.',fail='Could not connect. Try again.',hello='Hello',none='No requests yet. Requests you send while signed in appear here.',new='New',doing='In progress',done='Done',cancel='Cancelled',confirm='Delete your account for good?',deleted='Account deleted.'),
+'zh':dict(wait='请稍候…',fields='请填写姓名和有效号码。',weak='密码至少需要 8 个字符。',wrong='号码或密码错误。',locked='尝试次数过多，请稍后再试。',exists='该号码已有账户，请登录或联系我们。',off='目前暂停注册。',fail='连接失败，请重试。',hello='您好',none='暂无需求。登录状态下提交的需求会显示在这里。',new='新需求',doing='处理中',done='已完成',cancel='已取消',confirm='确定永久删除账户？',deleted='账户已删除。'),
+'tr':dict(wait='Bir saniye…',fields='Adınızı ve geçerli bir numara girin.',weak='Şifre en az 8 karakter olmalı.',wrong='Numara veya şifre yanlış.',locked='Çok fazla deneme. Sonra tekrar deneyin.',exists='Bu numaranın hesabı var. Giriş yapın veya bize yazın.',off='Kayıt şu an kapalı.',fail='Bağlanılamadı. Tekrar deneyin.',hello='Merhaba',none='Henüz talep yok. Giriş yaptıktan sonra gönderdiğiniz talepler burada görünür.',new='Yeni',doing='Hazırlanıyor',done='Tamamlandı',cancel='İptal',confirm='Hesabınız kalıcı olarak silinsin mi?',deleted='Hesap silindi.'),
+'es':dict(wait='Un momento…',fields='Escriba su nombre y un número válido.',weak='La contraseña necesita al menos 8 caracteres.',wrong='Número o contraseña incorrectos.',locked='Demasiados intentos. Pruebe más tarde.',exists='Este número ya tiene cuenta. Entre o escríbanos.',off='El registro está cerrado por ahora.',fail='No se pudo conectar. Inténtelo de nuevo.',hello='Hola',none='Aún no hay pedidos. Los que envíe con la sesión iniciada aparecen aquí.',new='Nuevo',doing='En curso',done='Terminado',cancel='Cancelado',confirm='¿Eliminar su cuenta para siempre?',deleted='Cuenta eliminada.')}
+def account_data(h,lang):
+    from i18n import ORDER, SERVICES
+    d=dict(AMSG[lang],services=dict(zip(SERVICES,ORDER[lang]['S'])))
+    a='<div id="acc"'; assert a in h
+    h=h.replace(a,f'{a} data-msg="{H.escape(json.dumps(d,ensure_ascii=False))}"')
+    return h.replace('</body>','<script src="/account.js"></script>\n</body>')
+
+def make(out,page,main,title,desc,site):
     h=open(out+'/contact.html').read()
     a=h.index('>',h.index('<main'))+1; b=h.index('</main>')
-    h=h[:a]+PLANS+h[b:]
-    h=re.sub(r'<title>.*?</title>','<title>الباقات وطرق الدفع | لمسة</title>',h)
-    h=h.replace(' aria-current=page','')
-    h=h.replace(f'{site}/contact',f'{site}/plans')
-    h=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*',r'\1تعرف التكلفة قبل أي التزام. لا يوجد دفع إلكتروني داخل الموقع.',h)
-    open(out+'/plans.html','w').write(h)
+    h=h[:a]+main+h[b:]
+    h=re.sub(r'<title>.*?</title>',f'<title>{title}</title>',h)
+    h=h.replace(' aria-current=page','').replace(f'{site}/contact',f'{site}/{page}')
+    h=re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*',lambda m:m[1]+desc,h)
+    h=re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m[1]+title,h)
+    open(f'{out}/{page}.html','w').write(h)
+
+def run(out):
+    shutil.copy('app/account.js',out+'/account.js')
+    cj=open(out+'/chat.js').read(); assert '__L__' in cj
+    open(out+'/chat.js','w').write(cj.replace('__L__',json.dumps(json.load(open('app/chat.json',encoding='utf-8')),ensure_ascii=False)))
+    p=out+'/privacy.html'; h=open(p).read()
+    a='ولا ملفات تعريف ارتباط للزوار.'; assert a in h
+    h=h.replace(a,'ولا ملفات تعريف ارتباط للزوار، إلا ملف تسجيل الدخول إن أنشأت حساباً.')
+    h,n=re.subn(r'(<p[^>]*>نموذج «اطلب خدمة»)',r'<p>إذا أنشأت حساباً نحفظ اسمك ورقمك وكلمة سرك بصيغة مشفّرة وطلباتك. تستطيع حذف الحساب من صفحة «حسابي».</p>\1',h,count=1); assert n==1
+    open(p,'w').write(h)
+    site=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+    make(out,'plans',PLANS,'الباقات وطرق الدفع | لمسة','تعرف التكلفة قبل أي التزام. لا يوجد دفع إلكتروني داخل الموقع.',site)
+    make(out,'account',ACCOUNT,'حسابي | لمسة','أنشئ حساباً لتتابع طلباتك من هنا.',site)
     # the plans link stays hidden until the manager adds a visible plan or payment method
     for p in glob.glob(out+'/*.html')+glob.glob(out+'/lang/*.html'):
         if p.endswith('admin.html'): continue
@@ -81,7 +113,7 @@ def run(out):
         m=re.search(r'/lang/(?:\w+-)?(\w+)\.html$',p); lang=m[1] if m else 'ar'
         label={'ar':'الباقات','en':'Plans','zh':'套餐','tr':'Paketler','es':'Planes'}[lang]
         pre='/' if p.endswith('404.html') or lang!='ar' else ''
-        h=re.sub(r'(<a href="[^"]*(?:contact(?:-\w+)?\.html|#contact)"[^>]*>[^<]*</a>)',lambda m:m[1]+f'<a class="plink" href="{pre}{href("plans",lang).lstrip("/") if lang=="ar" else href("plans",lang).lstrip("/")}" hidden>{label}</a>',h)
+        h=re.sub(r'(<a href="[^"]*(?:contact(?:-\w+)?\.html|#contact)"[^>]*>[^<]*</a>)',lambda m:m[1]+f'<a class="plink" href="{pre}{href("plans",lang).lstrip("/")}" hidden>{label}</a>'+f'<a class="myacc" href="{pre}{href("account",lang).lstrip("/")}">{MINE[lang]}</a>',h)
         open(p,'w').write(h)
     missing=set()
     for page in PAGES:
@@ -92,7 +124,9 @@ def run(out):
             h=relink(h,lang)
             h=re.sub(r'<a class="plink" href="[^"]*" hidden>[^<]*</a>',f'<a class="plink" href="{href("plans",lang)}" hidden>{["Plans","套餐","Paketler","Planes"][i]}</a>',h)
             h=re.sub(r'<html lang="ar" dir="rtl"',f'<html lang="{lang}" dir="ltr"',h)
+            h=re.sub(r'<a class="myacc" href="[^"]*">[^<]*</a>',f'<a class="myacc" href="{href("account",lang)}">{MINE[lang]}</a>',h)
             h=h.replace(f'{site}/{page}"',f'{site}/lang/{page}-{lang}"')
+            if page=='account': h=account_data(h,lang)
             h=set_bar(h,page,lang)
             open(f'{out}/lang/{page}-{lang}.html','w').write(h)
     # language bar on the Arabic sub-pages and on the existing order/company pages
@@ -107,11 +141,13 @@ def run(out):
                 for anchor,target in (('real','work'),('services','services'),('method','about'),('contact','contact'),('privacy','privacy')):
                     h=re.sub(rf'(<(?:nav)[^>]*>(?:(?!</nav>).)*?</nav>)',lambda m:re.sub(rf'href="(?:{lang}\.html)?#{anchor}"',f'href="{href(target,lang)}"',m[0]),h,flags=re.S)
             open(p,'w').write(h)
+    p=out+'/account.html'; h=account_data(open(p).read(),'ar'); open(p,'w').write(h)
     h=open(out+'/404.html').read(); open(out+'/404.html','w').write(re.sub(r'href="/?portfolio/index\.html"','href="/portfolio/ar.html"',h))
     portfolio(out,missing)
     assert not missing,'untranslated:\n'+'\n'.join(sorted(missing))
     tag(out)
-    urls=''.join(f'<url><loc>{site}/lang/{p}-{l}</loc></url>' for p in PAGES[:-1] for l in LANGS[1:])
+    import v9; v9.run(out)
+    urls=''.join(f'<url><loc>{site}/lang/{p}-{l}</loc></url>' for p in PAGES[:5] for l in LANGS[1:])
     sm=open(out+'/sitemap.xml').read(); open(out+'/sitemap.xml','w').write(sm.replace('</urlset>',urls+'</urlset>'))
 
 def portfolio(out,missing):

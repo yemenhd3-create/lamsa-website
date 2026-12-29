@@ -1,11 +1,9 @@
-(()=>{const L={ar:['اسألنا','مساعد لمسة','إغلاق','أهلاً! أنا المساعد الآلي في لمسة. اسألني عن خدماتنا وطريقة الطلب.',['ما خدماتكم؟','كم الأسعار؟','كيف أطلب؟'],'اكتب سؤالك','إرسال','اطلب خدمة','واتساب','رد آلي قد يخطئ. لا تكتب معلومات حساسة.','تعذر الرد الآن. راسلنا على واتساب.','أسئلة كثيرة. راسلنا على واتساب.'],
-en:['Ask us','Lamsa assistant','Close','Hi! I am Lamsa’s automated assistant. Ask about our services or how to order.',['What do you offer?','How much is it?','How do I order?'],'Type your question','Send','Request a service','WhatsApp','Automated replies can be wrong. Do not share sensitive details.','I cannot reply right now. Message us on WhatsApp.','Too many questions. Message us on WhatsApp.'],
-zh:['咨询','Lamsa 助手','关闭','您好！我是 Lamsa 的自动助手，欢迎咨询服务和下单方式。',['你们提供什么服务？','价格多少？','怎么下单？'],'输入您的问题','发送','提交需求','WhatsApp','自动回复可能有误，请勿填写敏感信息。','暂时无法回复，请用 WhatsApp 联系我们。','提问过多，请用 WhatsApp 联系我们。'],
-tr:['Bize sorun','Lamsa asistanı','Kapat','Merhaba! Lamsa’nın otomatik asistanıyım. Hizmetlerimizi veya nasıl sipariş vereceğinizi sorun.',['Hangi hizmetler var?','Fiyatlar nedir?','Nasıl sipariş veririm?'],'Sorunuzu yazın','Gönder','Hizmet iste','WhatsApp','Otomatik yanıtlar hatalı olabilir. Hassas bilgi yazmayın.','Şu an yanıt veremiyorum. WhatsApp’tan yazın.','Çok fazla soru. WhatsApp’tan yazın.'],
-es:['Pregúntanos','Asistente de Lamsa','Cerrar','¡Hola! Soy el asistente automático de Lamsa. Pregunta por los servicios o cómo pedir.',['¿Qué ofrecen?','¿Cuánto cuesta?','¿Cómo pido?'],'Escribe tu pregunta','Enviar','Pedir servicio','WhatsApp','Las respuestas automáticas pueden fallar. No compartas datos sensibles.','No puedo responder ahora. Escríbenos por WhatsApp.','Demasiadas preguntas. Escríbenos por WhatsApp.']};
-const lang=L[document.documentElement.lang]?document.documentElement.lang:'ar',[open,title,close,hello,chips,ph,send,order,wa,note,fail,rate]=L[lang];
+(()=>{const L=__L__;
+const lang=L[document.documentElement.lang]?document.documentElement.lang:'ar';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 fetch('/api/public').then(r=>r.ok?r.json():null).then(d=>{if(!d?.assistant)return;
+const u=d.ui||{},pick=(k,v)=>u['u.chat.'+lang+'.'+k]??v;
+const[open,title,close,hello,chips,ph,send,order,wa,note,fail,rate]=L[lang].map((v,i)=>Array.isArray(v)?v.map((x,j)=>pick(i+'.'+j,x)):pick(i,v));
 const b=el('button','botbtn','💬 '+open);b.type='button';
 const dg=el('dialog','bot'),head=el('header'),x=el('button','x',close),log=el('div','log'),nav=el('nav'),form=el('form'),inp=el('input'),go=el('button','go',send);
 dg.setAttribute('aria-label',title);x.type='button';head.append(el('b','',title),x);log.setAttribute('aria-live','polite');

@@ -47,3 +47,4 @@ html:not([lang=ar]) .top .logo .tag2{font-size:11px}
 .plans .price{display:block;font-style:normal;font-weight:700;color:var(--acc2);margin:4px 0}
 .plans .feat{white-space:pre-line}
 .acct{font-size:18px;font-weight:700;user-select:all;overflow-wrap:anywhere}
+#acc .ofrm{margin-bottom:16px}#my p{margin:4px 0 0;color:var(--muted)}

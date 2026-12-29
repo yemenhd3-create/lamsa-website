@@ -850,5 +850,107 @@
 "4",
 "4",
 "4"
+],
+"حسابي": [
+"My account",
+"我的账户",
+"Hesabım",
+"Mi cuenta"
+],
+"حسابي | لمسة": [
+"My account | Lamsa",
+"我的账户 | Lamsa",
+"Hesabım | Lamsa",
+"Mi cuenta | Lamsa"
+],
+"حساب العميل": [
+"Customer account",
+"客户账户",
+"Müşteri hesabı",
+"Cuenta de cliente"
+],
+"أنشئ حساباً لتتابع طلباتك من هنا.": [
+"Create an account to follow your requests here.",
+"注册账户，在此查看您的需求。",
+"Taleplerinizi buradan takip etmek için hesap oluşturun.",
+"Cree una cuenta para seguir sus pedidos aquí."
+],
+"دخول": [
+"Sign in",
+"登录",
+"Giriş",
+"Entrar"
+],
+"رقم واتساب": [
+"WhatsApp number (with country code)",
+"WhatsApp 号码（含国家区号）",
+"WhatsApp numarası (ülke koduyla)",
+"Número de WhatsApp (con prefijo)"
+],
+"كلمة السر": [
+"Password",
+"密码",
+"Şifre",
+"Contraseña"
+],
+"حساب جديد": [
+"New account",
+"新账户",
+"Yeni hesap",
+"Cuenta nueva"
+],
+"اسمك": [
+"Your name",
+"您的姓名",
+"Adınız",
+"Su nombre"
+],
+"كلمة السر (8 أحرف على الأقل)": [
+"Password (at least 8 characters)",
+"密码（至少 8 个字符）",
+"Şifre (en az 8 karakter)",
+"Contraseña (mínimo 8 caracteres)"
+],
+"أنشئ الحساب": [
+"Create account",
+"创建账户",
+"Hesap oluştur",
+"Crear cuenta"
+],
+"طلباتي": [
+"My requests",
+"我的需求",
+"Taleplerim",
+"Mis pedidos"
+],
+"خروج": [
+"Sign out",
+"退出登录",
+"Çıkış",
+"Salir"
+],
+"احذف حسابي": [
+"Delete my account",
+"删除我的账户",
+"Hesabımı sil",
+"Eliminar mi cuenta"
+],
+"نسيت كلمة السر؟ راسلنا على واتساب ونعيّن لك كلمة جديدة.": [
+"Forgot your password? Message us on WhatsApp and we will set a new one.",
+"忘记密码？通过 WhatsApp 联系我们，我们为您重设。",
+"Şifrenizi mi unuttunuz? WhatsApp’tan yazın, yenisini belirleyelim.",
+"¿Olvidó la contraseña? Escríbanos por WhatsApp y le damos una nueva."
+],
+"إذا أنشأت حساباً نحفظ اسمك ورقمك وكلمة سرك بصيغة مشفّرة وطلباتك. تستطيع حذف الحساب من صفحة «حسابي».": [
+"If you create an account we store your name, number, your password in hashed form, and your requests. You can delete the account from the “My account” page.",
+"如果您注册账户，我们会保存您的姓名、号码、加密处理后的密码以及您的需求。您可以在“我的账户”页面删除账户。",
+"Hesap oluşturursanız adınızı, numaranızı, şifrelenmiş biçimde şifrenizi ve taleplerinizi saklarız. Hesabı “Hesabım” sayfasından silebilirsiniz.",
+"Si crea una cuenta guardamos su nombre, número, la contraseña cifrada y sus pedidos. Puede eliminar la cuenta desde «Mi cuenta»."
+],
+"الموقع لا يستخدم أدوات تتبّع، ولا ملفات تعريف ارتباط للزوار، إلا ملف تسجيل الدخول إن أنشأت حساباً. عند تشغيل إعلان داخل الموقع يُحمَّل المشغّل من يوتيوب وتنطبق سياسته.": [
+"The site uses no tracking tools and no visitor cookies, except the sign-in cookie if you create an account. Playing an ad on this site loads the YouTube player, and YouTube’s policy applies.",
+"本网站不使用跟踪工具，也不为访客设置 Cookie，注册账户后的登录 Cookie 除外。在本网站播放广告时会加载 YouTube 播放器，并适用 YouTube 的政策。",
+"Site izleme aracı veya ziyaretçi çerezi kullanmaz; hesap oluşturursanız yalnızca giriş çerezi kullanılır. Sitede bir reklam oynattığınızda YouTube oynatıcısı yüklenir ve YouTube politikası geçerli olur.",
+"El sitio no usa rastreo ni cookies de visitantes, salvo la de inicio de sesión si crea una cuenta. Al reproducir un anuncio se carga el reproductor de YouTube y se aplica su política."
 ]
 }

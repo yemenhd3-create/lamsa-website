@@ -42,3 +42,8 @@
 - Dec 31, 01:05, after owner review: CFW metallic icons and Vesta art removed from the site (did not suit the page or Arabic type). Replaced with inline Phosphor duotone icons (MIT, in git, no private folder needed). Video service page now shows the two labelled sample videos, loaded only on play. Preview only.
 - Dec 31, 01:25: Cartesia voices removed from the site; owner's recording kept; two AI voices added (labelled). Voices are managed in the panel (الأعمال tab: add, replace, rename, hide, delete; 1 MB each, 8 max). Mascot's big leap lowered.
 - Dec 31, 01:35 (preview panel): owner's enhanced versions of the two AI voices uploaded as-is (panel, not git); plain AI versions hidden. Two test banners added. WhatsApp + Facebook fields filled (Facebook kept at the known Lamsa page 61552070271795).
+- Dec 31, 01:55, leader's decisions: admin/setup is closed unless the `SETUP_CODE` environment secret (8+ chars) is set and sent with the request; PBKDF2 raised 50000 to 100000 (ceiling, do not exceed), older hashes still sign in and are upgraded at next login. Live is not published until the owner writes «انشر».
+
+## مؤجل إلى ما بعد النشر
+- بقية ملاحظات Pally (قائمتها عند صاحب الموقع).
+- تحسين الشبكة الضعيفة: تأجيل صور المساعد وصور العرض إلى ما بعد ظهور الصفحة.

@@ -84,7 +84,8 @@ html[dir=rtl] .cycle svg{transform:scaleX(-1)}
 .story2 .crowd i::before{content:"";position:absolute;left:5px;top:0;width:10px;height:10px;border-radius:50%;background:var(--acc)}
 .story2 .crowd i::after{content:"";position:absolute;left:0;bottom:0;width:20px;height:16px;border-radius:10px 10px 3px 3px;background:var(--acc)}
 @media(min-width:760px){.story2 .sstage{height:300px}.story2 .s-ad img{height:200px}}
-@media(max-width:759px){body.atcycle>.botbtn{visibility:hidden}}
+/* leaves the lower corners free for the assistant boy */
+@media(max-width:759px){.cycle{width:min(264px,100vw - 124px)}.cycle li span{padding:3px 10px;font-size:13px}}
 .steps.thread.five li:nth-child(5){--c:var(--acc)}
 @media(min-width:760px){.steps.thread.five{grid-template-columns:repeat(5,1fr)}}
 .real .sample .shot{aspect-ratio:4/5}

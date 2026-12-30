@@ -60,7 +60,6 @@ html[data-theme=cream] .real .shot{background:#EFE6D6}
 html[data-theme=cream] .pf-tabs .lang[aria-current]{color:#5C3F0B;border-color:#B8862D;background:#F3E6C6}
 html[data-theme=cream] .notice{background:#8C621B;color:#FFFDF9}
 html[data-theme=cream] .danger{color:#A3321F}
-html[data-theme=cream] .botbtn{box-shadow:0 6px 18px rgba(74,47,20,.22)}
 html[data-theme=cream] .ofrm :is(input,select,textarea){background:#FFFDF9;border-color:#CDB992}
 /* from the owner's file: espresso buttons, and a short gold rule instead of the pill label */
 html[data-theme=cream] :is(.btn,.btn.wa,.go,.pick .send,.ask .btn):not(.line){background:#211711;border-color:#211711;color:#F7F2EA}

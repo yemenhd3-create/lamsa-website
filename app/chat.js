@@ -7,7 +7,7 @@ const[open,title,close,hello,chips,ph,send,order,wa,note,fail,rate]=L[lang].map(
 const b=el('button','botbtn');b.type='button';b.setAttribute('aria-label',open);
 // the boy stands whole: on the bottom bar on phones, in the corner on wide screens. A few still poses;
 // a quick fade between them. There is one element for him: it moves between the bar and the chat window
-const POSE=n=>'/media/buddy-'+n+'.webp';for(const n of['welcome','idle','happy','thinking'])new Image().src=POSE(n);
+const POSE=n=>'/media/buddy-'+n+'.webp';for(const n of['welcome','happy','thinking'])new Image().src=POSE(n);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOOD={ar:['متصل، جاهز لخدمتك','أهلاً! عندك سؤال؟','يفكّر...','تفضّل، هذا الرد'],en:['Online, ready to help','Hi! Any question?','Thinking...','Here you go'],zh:['在线，随时为您服务','您好！有问题吗？','思考中…','回复好了'],tr:['Çevrim içi, hazır','Merhaba! Sorunuz?','Düşünüyor...','İşte cevabınız'],es:['En línea, para ayudarle','¡Hola! ¿Alguna duda?','Pensando...','Aquí tiene']}[lang];
 const boy=el('span','stand'),pic=el('img','buddy'),slot=el('span','slot'),lbl=el('span','lbl'),sub=el('small'),mood=el('small');pic.alt='';pic.draggable=false;boy.append(pic);slot.append(boy);
@@ -15,7 +15,8 @@ lbl.append(el('b','',open),sub);b.append(slot,lbl);
 let timer,swap,step=0,now='';
 const put=(n,m)=>{pic.src=POSE(n);boy.dataset.pose=n;boy.classList.remove('duck');sub.textContent=mood.textContent=MOOD[m]};
 const show=(n,m)=>{clearTimeout(swap);if(n===now)return void(sub.textContent=mood.textContent=MOOD[m]);const first=!now;now=n;if(first||still)return put(n,m);boy.classList.add('duck');swap=setTimeout(()=>put(n,m),140)};
-const loop=[['welcome',1,5000],['idle',0,6000],['welcome',0,5000],['happy',0,1800]];
+// at rest he stands (the sitting drawings are only for thinking)
+const loop=[['welcome',1,6000],['welcome',0,6000],['happy',0,1800]];
 const rest=()=>{clearTimeout(timer);const[n,m,ms]=loop[step%loop.length];step++;show(n,m);if(!still)timer=setTimeout(rest,ms)};
 const act=(n,m,ms)=>{clearTimeout(timer);show(n,m);if(ms)timer=setTimeout(()=>{step=1;rest()},ms)};
 const dg=el('dialog','bot'),head=el('header'),x=el('button','x',close),log=el('div','log'),nav=el('nav'),form=el('form'),inp=el('input'),go=el('button','go',send);

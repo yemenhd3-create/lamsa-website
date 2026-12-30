@@ -39,3 +39,4 @@
 - الرئيسية: دائرة المراحل وشرح الحملة، وقبل/بعد، ونماذج المحلات صارت ثلاثة أقسام تُفتح بالضغط.
 - قائمة الخدمة في نماذج الطلب تُفتح بالضغط على زرها فقط.
 - أيقونات ثلاثية الأبعاد (Craftwork CFW) ورسوم (Vesta) بحركة هادئة. ملفاتها **خارج git** لأن رخصتها تمنع إعادة التوزيع والمستودع عام. قبل البناء ضع مجلدها وعيّن `LAMSA_PRIVATE` (فيه icons/ وart/)، وبدونه تظهر الأيقونات الخطية القديمة. لا تنشر بناءً بلا هذا المجلد.
+- Dec 31, 01:05, after owner review: CFW metallic icons and Vesta art removed from the site (did not suit the page or Arabic type). Replaced with inline Phosphor duotone icons (MIT, in git, no private folder needed). Video service page now shows the two labelled sample videos, loaded only on play. Preview only.

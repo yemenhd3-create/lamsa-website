@@ -1,6 +1,6 @@
 {
 "ar": [
-"اسألنا",
+"اسألني",
 "مساعد لمسة",
 "إغلاق",
 "أهلاً! أنا المساعد الآلي في لمسة. اسألني عن خدماتنا وطريقة الطلب.",
@@ -18,7 +18,7 @@
 "أسئلة كثيرة. راسلنا على واتساب."
 ],
 "en": [
-"Ask us",
+"Ask me",
 "Lamsa assistant",
 "Close",
 "Hi! I am Lamsa’s automated assistant. Ask about our services or how to order.",
@@ -36,7 +36,7 @@
 "Too many questions. Message us on WhatsApp."
 ],
 "zh": [
-"咨询",
+"问我",
 "Lamsa 助手",
 "关闭",
 "您好！我是 Lamsa 的自动助手，欢迎咨询服务和下单方式。",
@@ -54,7 +54,7 @@
 "提问过多，请用 WhatsApp 联系我们。"
 ],
 "tr": [
-"Bize sorun",
+"Bana sorun",
 "Lamsa asistanı",
 "Kapat",
 "Merhaba! Lamsa’nın otomatik asistanıyım. Hizmetlerimizi veya nasıl sipariş vereceğinizi sorun.",
@@ -72,7 +72,7 @@
 "Çok fazla soru. WhatsApp’tan yazın."
 ],
 "es": [
-"Pregúntanos",
+"Pregúntame",
 "Asistente de Lamsa",
 "Cerrar",
 "¡Hola! Soy el asistente automático de Lamsa. Pregunta por los servicios o cómo pedir.",

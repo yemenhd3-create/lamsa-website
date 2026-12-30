@@ -16,10 +16,13 @@ const star=(c,x,y,r,col,a,rot=0)=>{if(a<=0||r<=0)return;c.save();c.globalAlpha=a
 const dot=(c,x,y,r,col,a)=>{if(a<=0)return;c.save();c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.restore()};
 
 function stage(pic,host){
-const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1),W=document.documentElement.clientWidth,Ht=innerHeight,r=pic.getBoundingClientRect();
-cv.className='act';cv.setAttribute('aria-hidden','true');cv.width=W*dpr;cv.height=Ht*dpr;cv.style.width=W+'px';cv.style.height=Ht+'px';host.append(cv);
+const cv=document.createElement('canvas'),dpr=Math.min(2,devicePixelRatio||1),r=pic.getBoundingClientRect();
+// his play area: a fixed box standing on his spot. Nothing he does leaves it
+const SW=document.documentElement.clientWidth,W=Math.min(SW,r.height*2.9),Ht=r.height*3+10,
+bx=clamp(r.left+r.width/2-W/2,0,SW-W),by=r.bottom+6-Ht;
+cv.className='act';cv.setAttribute('aria-hidden','true');cv.width=W*dpr;cv.height=Ht*dpr;cv.style.width=W+'px';cv.style.height=Ht+'px';cv.style.left=bx+'px';cv.style.top='auto';cv.style.bottom=(innerHeight-r.bottom-6)+'px';host.append(cv);
 const c=cv.getContext('2d');c.scale(dpr,dpr);c.imageSmoothingQuality='high';
-const s={c,cv,W,Ht,H:r.height,x:r.left+r.width/2,g:r.bottom,parts:[],trail:[]};
+const s={c,cv,W,Ht,bx,by,H:r.height,x:r.left+r.width/2-bx,g:r.bottom-by,parts:[],trail:[]};
 s.k=s.H/UNIT;
 // draw a pose. y is its feet (foot:1) or its middle
 s.pose=(n,x,y,o={})=>{const m=img[n];if(!m||!m.naturalWidth)return;const{rot=0,sx=1,sy=1,a=1,foot=0,z=1}=o,w=m.naturalWidth*s.k*z,h=m.naturalHeight*s.k*z;
@@ -32,21 +35,21 @@ s.ring=(x,y,u,rx,col,lw)=>{if(u<=0||u>=1)return;c.save();c.globalAlpha=1-u;c.str
 s.shadow=(x,lift,a=1)=>{const q=clamp(1-lift/(s.H*2.4),.25,1);c.save();c.globalAlpha=.22*q*a;c.fillStyle='#3b2412';c.beginPath();c.ellipse(x,s.g-3,s.H*.3*q,s.H*.055*q,0,0,7);c.fill();c.restore()};
 s.halo=(x,y,r,a,t)=>{if(a<=0)return;c.save();c.globalAlpha=a;const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,224,150,.95)');gr.addColorStop(.5,'rgba(242,193,78,.35)');gr.addColorStop(1,'rgba(242,193,78,0)');c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,7);c.fill();
 c.translate(x,y);c.rotate(t/1400);c.fillStyle='rgba(255,215,120,.28)';for(let i=0;i<12;i++){c.rotate(Math.PI/6);c.beginPath();c.moveTo(0,0);c.lineTo(r*1.35,-r*.07);c.lineTo(r*1.35,r*.07);c.fill()}c.restore()};
-s.dim=(x,y,a)=>{if(a<=0)return;c.save();const gr=c.createRadialGradient(x,y,s.H*.6,x,y,Math.max(W,Ht));gr.addColorStop(0,'rgba(28,17,8,0)');gr.addColorStop(.45,`rgba(28,17,8,${a*.55})`);gr.addColorStop(1,`rgba(28,17,8,${a})`);c.fillStyle=gr;c.fillRect(0,0,W,Ht);c.restore()};
+s.dim=()=>{};
 s.text=(txt,x,y,size,a,rot=0)=>{if(a<=0||size<=0)return;c.save();c.globalAlpha=a;c.translate(x,y);c.rotate(rot);c.font=`800 ${size}px ${getComputedStyle(document.body).fontFamily}`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=size*.2;c.strokeStyle='#4a2c14';c.strokeText(txt,0,0);c.fillStyle='#ffd978';c.fillText(txt,0,0);c.restore()};
 return s}
 
 const ACTS={
 // the signature act: wind-up, leap to centre stage, spin, frozen moment upside down, dive, hero landing
 superflip:{poses:['crouch','leap','arch','tuck','split','open','land','victory'],ms:5200,draw(s,t,dt){
-const{H,x:x0,g,W,Ht}=s,c=s.c,air=Math.min(H*2.35,g-H*1.25),cx=x0+(W/2-x0)*.92;
+const{H,x:x0,g,W,Ht}=s,c=s.c,air=Math.min(H*1.3,g-H*1.6),cx=x0+(W/2-x0)*.92;
 const T0=950,T1=4050; // take-off and touch-down
 const x=kf(t,[[T0,x0],[2000,cx,'qout'],[2900,cx+(x0-cx)*.04],[T1,x0,'qin']]);
 const lift=kf(t,[[T0,0],[1950,air,'qout'],[2950,air+H*.14,'sine'],[T1,0,'in']]);
-const y=g-H*.5-lift,z=kf(t,[[T0,1],[2050,1.5,'out'],[2950,1.62,'sine'],[T1,1,'in']]);
+const y=g-H*.5-lift,z=kf(t,[[T0,1],[2050,1.16,'out'],[2950,1.22,'sine'],[T1,1,'in']]);
 const th=kf(t,[[T0,0],[1180,-30,'qin'],[1350,-95,'lin'],[2000,-505,'out'],[2900,-578,'lin'],[3650,-690,'in'],[3900,-720,'out']]);
 s.dim(x,y,kf(t,[[300,0],[900,.22],[1900,.55],[2900,.6],[3600,0]]));
-s.halo(x,y,H*1.5,kf(t,[[1850,0],[2150,1,'out'],[2850,.85],[3150,0]]),t);
+s.halo(x,y,H*.95,kf(t,[[1850,0],[2150,1,'out'],[2850,.85],[3150,0]]),t);
 s.shadow(x,lift,t<T1+900?1:0);
 // charge: sparks rush into him while the ring tightens
 if(t<T0){const u=t/T0;for(let i=0;i<14;i++){const q=i/14*6.283+t/260,d=H*(1.15-((u*2.6+i*.137)%1));star(c,x0+Math.cos(q)*d,g-H*.42+Math.sin(q)*d*.7,3+u*3,GOLD[i%3],u*.95,q)}
@@ -70,8 +73,8 @@ if(cur){const[p,rot,o]=cur,fast=(t<1990&&t>1150)||(t>2930&&t<3850);
  if(fast){for(let i=s.trail.length-1,n=0;i>=0&&n<4;i-=2,n++){const q=s.trail[i];s.pose(q.p,q.x,q.y,{rot:q.rot,z:q.z,a:.26-n*.055})}}
  s.trail.push({p,x,y,rot,z});if(s.trail.length>12)s.trail.shift();show(p,rot,o)}
 // frozen moment: stars hang in the air around him
-if(t>1990&&t<2930){const u=(t-1990)/940;for(let i=0;i<16;i++){const q=i*2.39+u*.7,d=H*(.75+(i%4)*.2)*E.out(Math.min(1,u*3));star(c,x+Math.cos(q)*d,y+Math.sin(q)*d*.85,4+(i%3)*2.5+Math.sin(t/90+i)*1.5,GOLD[i%4],Math.min(1,u*5)*(u>.85?(1-u)/.15:1),q+u)}
- s.text(NAME,x,y-H*1.3,H*.3*kf(t,[[2150,0],[2350,1,'back']]),kf(t,[[2150,1],[2750,1],[2930,0]]))}
+if(t>1990&&t<2930){const u=(t-1990)/940;for(let i=0;i<16;i++){const q=i*2.39+u*.7,d=H*(.55+(i%4)*.13)*E.out(Math.min(1,u*3));star(c,x+Math.cos(q)*d,y+Math.sin(q)*d*.85,4+(i%3)*2.5+Math.sin(t/90+i)*1.5,GOLD[i%4],Math.min(1,u*5)*(u>.85?(1-u)/.15:1),q+u)}
+ s.text(NAME,x,y-H*.82,H*.26*kf(t,[[2150,0],[2350,1,'back']]),kf(t,[[2150,1],[2750,1],[2930,0]]))}
 if(dt.cross(3000))s.trail.length=0;
 // touch-down
 if(dt.cross(T1)){s.emit(34,i=>({kind:'dust',x:x0+rnd(-22,22),y:g-5,vx:(i%2?1:-1)*rnd(60,300),vy:rnd(-120,0),g:200,born:t,life:rnd(400,800),r:rnd(6,14),col:'#d9bb8c'}));
@@ -91,7 +94,7 @@ else{const pop=kf(t,[[1500,.8],[1720,1.08,'back'],[1900,1]]),out=t<3500?'reveal'
  const u=kf(t,[[1500,0],[2300,1,'out']]),tx=x+H*.45+(W/2-x-H*.45)*u,ty=g-H*.7-H*1.35*u+Math.sin(t/260)*5;
  s.halo(tx,ty,H*.95,kf(t,[[1600,0],[2200,.8],[3300,.8],[3800,0]]),t);
  s.pose(out,x,g,{foot:1,sx:pop,sy:pop});
- s.text(NAME,tx,ty,H*.52*kf(t,[[1500,.1],[2300,1,'back']]),kf(t,[[1500,1],[3300,1],[3800,0]]),Math.sin(t/300)*.06)}
+ s.text(NAME,tx,ty,H*.42*kf(t,[[1500,.1],[2300,1,'back']]),kf(t,[[1500,1],[3300,1],[3800,0]]),Math.sin(t/300)*.06)}
 s.sparks(t)}},
 // breakdance: down on one hand, spins like a top, springs up dancing
 breakdance:{poses:['dance','freeze','crouch','victory'],ms:4300,draw(s,t,dt){const{H,x,g,c,W}=s,X=x+(W/2-x)*kf(t,[[700,0],[1500,.55,'out'],[3000,.55],[3500,0]]);
@@ -121,7 +124,7 @@ for(const p of s.parts){const u=(t-p.born)/p.life,d=(t-p.born)/1000;if(u<0||u>1)
 // points at the button that reaches us
 point:{poses:['point'],ms:2600,draw(s,t){const{H,x,g}=s,left=(s.tx??0)<x,nudge=Math.sin(t/140)*H*.035*(t>300?1:0),pop=kf(t,[[0,.85],[230,1.05,'back'],[360,1]]);
 s.shadow(x,0);s.pose('point',x+(left?-nudge:nudge),g,{foot:1,sx:(left?-1:1)*pop,sy:pop});
-if(s.tx!=null)for(let n=0;n<2;n++){const u=(t/800+n/2)%1;s.c.save();s.c.globalAlpha=(1-u)*.9;s.c.strokeStyle='#f2c14e';s.c.lineWidth=3;s.c.beginPath();s.c.arc(s.tx,s.ty,24+u*22,0,7);s.c.stroke();s.c.restore()}}}};
+if(s.tx!=null&&s.tx>0&&s.tx<s.W)for(let n=0;n<2;n++){const u=(t/800+n/2)%1;s.c.save();s.c.globalAlpha=(1-u)*.9;s.c.strokeStyle='#f2c14e';s.c.lineWidth=3;s.c.beginPath();s.c.arc(s.tx,s.ty,24+u*22,0,7);s.c.stroke();s.c.restore()}}}};
 
 window.LamsaActs={load:n=>load(ACTS[n]?ACTS[n].poses:POSES),
 // play(name, {pic, host, target, shake}) -> {done, stop}
@@ -129,7 +132,7 @@ play(name,{pic,host=document.body,target,shake}){const act=ACTS[name];let raf,s,
 const done=new Promise(r=>end=r),W0=document.documentElement.clientWidth,onSize=()=>{if(document.documentElement.clientWidth!==W0)stop()};
 const stop=()=>{if(dead)return;dead=true;cancelAnimationFrame(raf);if(s){s.cv.remove();pic.style.visibility=''}removeEventListener('scroll',stop);removeEventListener('resize',onSize);end()};
 load(act.poses).then(()=>{if(dead)return;if(!pic.offsetHeight)return stop();s=stage(pic,host);
-if(target){const r=target.getBoundingClientRect();if(r.width){s.tx=r.left+r.width/2;s.ty=r.top+r.height/2}}
+if(target){const r=target.getBoundingClientRect();if(r.width){s.tx=r.left+r.width/2-s.bx;s.ty=r.top+r.height/2-s.by}}
 let t0,prev=-1,shook=false;const frame=now=>{if(dead)return;t0??=now;const t=name==='_'?0:(window.__actClock?window.__actClock():now-t0);
 s.c.clearRect(0,0,s.W,s.Ht);act.draw(s,t,{cross:v=>prev<v&&t>=v});prev=t;pic.style.visibility='hidden';
 if(act.shake&&!shook&&t>=act.shake){shook=true;shake?.animate([{translate:'0 0'},{translate:'0 7px'},{translate:'0 -4px'},{translate:'0 2px'},{translate:'0 0'}],{duration:300})}

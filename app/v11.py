@@ -34,6 +34,8 @@ def folds(h,lang):
     h,compare=cut(h,r'<section id="compare"')
     h,sectors=cut(h,r'<section id="sectors"')
     assert cycle and method and compare and sectors,('home parts',lang)
+    # videos inside a closed section must cost nothing until it is opened
+    sectors=sectors.replace(' autoplay','').replace('preload="metadata"','preload="none"')
     body={'how':cycle+method,'compare':compare,'sectors':sectors}
     out='<div class="folds">'
     for k,(ic,txt) in FOLDS.items():

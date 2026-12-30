@@ -30,6 +30,8 @@ if(vb)fetch('/api/public').then(r=>r.json()).then(d=>{if(!d.audios||!d.audios.le
     // relative to the page, like the other media
     au.src=a.src||'/api/audio/'+a.id+'?v='+a.v;au.addEventListener('play',()=>document.querySelectorAll('audio').forEach(x=>x!==au&&x.pause()));vb.append(p,au)}
   vb.closest('section').hidden=false;if(location.hash==='#audio')vb.scrollIntoView()}).catch(()=>{});
+// a section's videos load and play only while it is open
+document.querySelectorAll('details.fold').forEach(d=>d.addEventListener('toggle',()=>d.querySelectorAll('video[muted]').forEach(v=>{if(!d.open)return v.pause();v.muted=true;if(matchMedia('(prefers-reduced-motion: reduce)').matches)v.controls=true;else v.play().catch(()=>{})})));
 // icons move only while they are on screen
 if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('m3on',e.isIntersecting)));document.querySelectorAll('.m3').forEach(i=>io.observe(i))}
 })();

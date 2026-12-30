@@ -40,14 +40,6 @@ export function start(){document.documentElement.classList.add("file-embed");
    hero.classList.add('hero-enter');
    watch(hero,'animationend',e=>{if(e.animationName==='shimmer-sweep')hero.classList.remove('hero-enter');});
   }
-  if(hero&&dock&&!document.documentElement.classList.contains('file-embed')&&'IntersectionObserver' in window){
-   dock.classList.add('smart-dock');
-   const update=()=>{
-    const shown=hero.getBoundingClientRect().bottom<=0;
-    dock.classList.toggle('past-hero',shown);dock.inert=!shown;
-   };
-   update();io(update,{threshold:0})?.observe(hero);
-  }
   const hintSeen=new WeakSet();
   document.querySelectorAll('.try').forEach(f=>{
    const o=io(entries=>entries.forEach(e=>{

@@ -37,25 +37,43 @@
 .olink{margin-top:18px;display:flex;justify-content:center}
 .olink a{text-decoration:none;display:inline-flex;align-items:center}
 .adm label.chk{display:flex;align-items:center;gap:10px}.adm .chk input{width:22px;min-height:22px}
-.botbtn{position:fixed;inset-inline-end:4px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:center;width:62px;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
-.botbtn .buddy{width:62px;height:82px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 5px rgba(0,0,0,.28))}
-.botbtn span{position:relative;margin-top:-3px;min-width:54px;padding:3px 8px;border-radius:999px;border:1px solid var(--acc);background:var(--card);font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
-.botbtn .hi{position:absolute;bottom:100%;inset-inline-end:2px;padding:4px 10px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:12px;font-style:normal;white-space:nowrap;pointer-events:none}
-@media(max-width:759px){body:has(.dock):not(:has(.smart-dock:not(.past-hero)))>.botbtn{bottom:calc(78px + env(safe-area-inset-bottom))}}
-@media(max-width:360px){.botbtn{width:48px}.botbtn .buddy{width:48px;height:60px}.botbtn span{min-width:46px;padding:2px 4px;font-size:11px}}
-@media(min-width:760px){.botbtn{inset-inline-end:18px;bottom:18px;width:92px}.botbtn .buddy{width:92px;height:118px}}
-.bot header .face{width:54px;height:60px;object-fit:contain;object-position:bottom}
-.bot header b{flex:1;margin-inline-start:10px}
+.botbtn{display:flex;align-items:center;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+body>.botbtn{position:fixed;inset-inline-end:18px;bottom:18px;z-index:40;flex-direction:column;gap:4px}
+body>.botbtn .lbl{padding:3px 12px;border-radius:999px;border:1px solid var(--acc);background:var(--card);text-align:center}
+body>.botbtn small{display:none}
+.botbtn .lbl{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.botbtn .lbl b{font-size:15px;white-space:nowrap}
+.botbtn .lbl small{font-size:11px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.arch{position:relative;flex:0 0 auto;display:block;width:58px;height:64px;overflow:hidden;border:1.5px solid var(--acc);border-radius:29px 29px 10px 10px;background:linear-gradient(#fcf6eb,#e6caa2)}
+.arch .buddy{position:absolute;left:0;top:4px;width:100%;height:auto;transition:transform .14s ease-in;transform-origin:50% 40%}
+.arch.duck .buddy{transform:translateY(75%)}
+.arch[data-pose=welcome] .buddy{left:-3%;width:112%}
+.arch[data-pose=idle] .buddy{left:-10%;width:128%}
+.arch::after{content:"";position:absolute;inset-inline:0;bottom:0;height:5px;background:var(--acc)}
 @media(prefers-reduced-motion:no-preference){
-.botbtn .buddy,.bot header .face{transform-origin:50% 100%;animation:bud-float 3.2s ease-in-out infinite}
-.botbtn[data-pose=happy] .buddy,.bot header .face[data-pose=happy]{animation:bud-jump .9s ease 2}
-.botbtn[data-pose=thinking] .buddy,.bot header .face[data-pose=thinking]{animation:bud-think 1.6s ease-in-out infinite}}
-@keyframes bud-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
-@keyframes bud-jump{40%{transform:translateY(-10px) scale(1.05)}}
-@keyframes bud-think{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-dialog.bot{margin:auto auto 0;width:min(100vw,440px);height:min(80dvh,640px);max-width:100vw;border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);padding:0}
+.arch .buddy{animation:bud-breathe 3.4s ease-in-out infinite}
+.arch[data-pose=happy] .buddy{animation:bud-hop .6s ease 2}
+.arch[data-pose=thinking] .buddy{animation:bud-think 1.6s ease-in-out infinite}
+.arch[data-pose=thinking]{animation:bud-ring 1.2s ease-in-out infinite}}
+@keyframes bud-breathe{50%{translate:0 -3px}}
+@keyframes bud-hop{45%{translate:0 -6px}}
+@keyframes bud-think{0%,100%{rotate:-3deg}50%{rotate:3deg}}
+@keyframes bud-ring{50%{box-shadow:0 0 0 3px rgba(200,155,60,.45)}}
+/* one bar: nothing sticks out above it, and the page ends above it */
+@media(max-width:759px){
+body.has-buddy{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.dock.has-buddy{align-items:center;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+.dock.has-buddy .botbtn{order:1;flex:1 1 0}
+.dock.has-buddy .btn.line{order:2;flex:0 0 auto}
+.dock.has-buddy .wa{order:3;flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0!important;gap:0;border-radius:50%;display:grid;place-items:center}
+.dock.has-buddy .wa>:not(.glyph){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dock.has-buddy .wa .glyph{inline-size:28px;block-size:28px;margin:0}}
+@media(max-width:360px){.dock.has-buddy .botbtn small{display:none}.dock.has-buddy{gap:6px}.arch{width:52px}}
+.bot header .who{flex:1;min-width:0;display:flex;flex-direction:column;margin-inline-start:10px;line-height:1.35}
+.bot header .who small{padding:0}
+dialog.bot{margin:auto auto 0;width:min(100vw,440px);height:min(58dvh,480px);min-height:min(360px,70dvh);max-width:100vw;border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);padding:0}
 dialog.bot[open]{display:flex;flex-direction:column}
-dialog.bot::backdrop{background:rgba(0,0,0,.6)}
+dialog.bot::backdrop{background:rgba(0,0,0,.35)}
 .bot header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
 .bot .log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .bot .log p{max-width:86%;padding:8px 12px;border-radius:14px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;align-self:flex-start}
@@ -75,9 +93,17 @@ h1[data-h2]{font-size:clamp(26px,7vw,40px);margin:8px 0 22px}
 section:not(.hero)>h1[data-h2]{margin-top:11px;margin-bottom:14px;text-wrap:balance}
 html[lang=ar] h1[data-h2]{line-height:1.65}
 @media(max-width:360px){h1[data-h2]{font-size:24px}}
-@media(max-width:759px){body:has(>.botbtn) footer{padding-bottom:190px}}
 
 .tabs{flex-wrap:wrap}.tabs button{flex:1 1 28%}
 .box.edited{border-color:var(--acc)}
 .adm input[type=color]{min-height:46px;padding:4px}
 .adm details summary{min-height:40px;cursor:pointer}
+/* compact chat: the page stays visible above it */
+.bot .arch.face{width:46px;height:52px;border-radius:23px 23px 9px 9px}
+.bot header{padding:6px 14px}
+.bot nav{padding:2px 14px}.bot nav a{min-height:34px;font-size:13px}
+.bot form{padding:4px 14px}
+@media(max-width:759px){html .dock.has-buddy{background:var(--card)}html[data-theme=cream] .dock.has-buddy{background:#fffdf9}}
+@media(max-width:360px){.dock.has-buddy .botbtn{gap:5px}.dock.has-buddy .botbtn .lbl b{white-space:normal;font-size:12px;line-height:1.2}.dock.has-buddy .btn.line{font-size:11px!important;max-width:96px;padding-inline:8px!important}}
+.dock.has-buddy .botbtn .arch{margin:0}
+dialog.bot.kb{min-height:0}.bot.kb nav,.bot.kb>small{display:none}

@@ -75,3 +75,5 @@ html[dir=rtl] .cycle svg{transform:scaleX(-1)}
 .story2 .crowd i::after{content:"";position:absolute;left:0;bottom:0;width:20px;height:16px;border-radius:10px 10px 3px 3px;background:var(--acc)}
 @media(min-width:760px){.story2 .sstage{height:300px}.story2 .s-ad img{height:200px}}
 @media(max-width:759px){body.atcycle>.botbtn{visibility:hidden}}
+.steps.thread.five li:nth-child(5){--c:var(--acc)}
+@media(min-width:760px){.steps.thread.five{grid-template-columns:repeat(5,1fr)}}

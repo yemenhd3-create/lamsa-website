@@ -94,6 +94,7 @@ def make(out,page,main,title,desc,site):
     open(f'{out}/{page}.html','w').write(h)
 
 def run(out):
+    import v7
     shutil.copy('app/account.js',out+'/account.js')
     cj=open(out+'/chat.js').read(); assert '__L__' in cj
     open(out+'/chat.js','w').write(cj.replace('__L__',json.dumps(json.load(open('app/chat.json',encoding='utf-8')),ensure_ascii=False)))
@@ -127,6 +128,7 @@ def run(out):
             h=re.sub(r'<a class="myacc" href="[^"]*">[^<]*</a>',f'<a class="myacc" href="{href("account",lang)}">{MINE[lang]}</a>',h)
             h=h.replace(f'{site}/{page}"',f'{site}/lang/{page}-{lang}"')
             if page=='account': h=account_data(h,lang)
+            if page=='services': h=v7.method(h,lang)
             h=set_bar(h,page,lang)
             open(f'{out}/lang/{page}-{lang}.html','w').write(h)
     # language bar on the Arabic sub-pages and on the existing order/company pages
@@ -141,6 +143,8 @@ def run(out):
                 for anchor,target in (('real','work'),('services','services'),('method','about'),('contact','contact'),('privacy','privacy')):
                     h=re.sub(rf'(<(?:nav)[^>]*>(?:(?!</nav>).)*?</nav>)',lambda m:re.sub(rf'href="(?:{lang}\.html)?#{anchor}"',f'href="{href(target,lang)}"',m[0]),h,flags=re.S)
             open(p,'w').write(h)
+    p=out+'/services.html'; h=v7.method(open(p).read(),'ar'); open(p,'w').write(h)
+    p=out+'/404.html'; h=v7.method(open(p).read(),'ar'); open(p,'w').write(h)
     p=out+'/account.html'; h=account_data(open(p).read(),'ar'); open(p,'w').write(h)
     h=open(out+'/404.html').read(); open(out+'/404.html','w').write(re.sub(r'href="/?portfolio/index\.html"','href="/portfolio/ar.html"',h))
     portfolio(out,missing)

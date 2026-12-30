@@ -65,6 +65,13 @@ def footer(h,lang):
       f'<div class="fcol"><h4>{t["sec"]}</h4>{nav}</div><div class="fcol"><h4>{t["srv"]}</h4><ul>{srv}</ul></div></div>'
       '<p class="fend">© 2026 Lamsa · لمسة</p></footer>')
     return h[:m.start()]+new+h[m.end():]
+CROWD_ICON='<svg class="glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle class="tone" cx="9" cy="8" r="3"/><path d="M3.5 19c.5-3.500 2.600-5 5.500-5s5 1.500 5.500 5M16 5.500a3 3 0 0 1 0 5.500M17.500 14.200c1.700.6 2.700 2.200 3 4.800"/></svg>'
+def method(h,lang):
+    # the services page shows the same five stages as the home circle
+    m=re.search(r'<ol class="steps thread">.*?</ol>',h,re.S)
+    icons=re.findall(r'<svg.*?</svg>',m[0],re.S); assert len(icons)==4,lang
+    li=''.join(f'<li><div class="step-head"><span class="icon-box" aria-hidden="true">{x}</span><b>{"١٢٣٤٥"[i] if lang=="ar" else i+1}</b></div><h3>{H.escape(a)}</h3><p>{H.escape(b)}</p></li>' for i,(x,(a,b)) in enumerate(zip(icons+[CROWD_ICON],STORY[lang]['steps'])))
+    return h[:m.start()]+'<ol class="steps thread five">'+li+'</ol>'+h[m.end():]
 def apply(h,key):
     lang=re.search(r'<html lang="(\w+)"',h)[1]
     if key in HOME:

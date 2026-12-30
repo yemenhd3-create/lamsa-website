@@ -340,8 +340,8 @@ async function page(req,env,u){
   const out=new Response(r.body,{status:r.status,headers:h});
   const css=colorCss(colors[t],t);let lang='ar';
   const rw=new HTMLRewriter().on('html',{element(e){const l=e.getAttribute('lang');if(LANGS.includes(l))lang=l;if(t==='cream')e.setAttribute('data-theme','cream')}});
-  rw.on('meta[name="theme-color"]',{element(e){e.setAttribute('content',colors[t]?.bg||(t==='cream'?'#f5efe6':'#0c0a09'))}})
-    .on('img[src$="logo-light.webp"]',{element(e){e.setAttribute('src',e.getAttribute('src').replace('logo-light','logo-dark'))}});
+  rw.on('meta[name="theme-color"]',{element(e){e.setAttribute('content',colors[t]?.bg||(t==='cream'?'#f5efe6':'#0c0a09'))}});
+  if(t==='cream')rw.on('img[src$="logo-light.webp"]',{element(e){e.setAttribute('src',e.getAttribute('src').replace('logo-light','logo-dark'))}});
   if(css)rw.on('body',{element(e){e.append(`<style>${css}</style>`,{html:true})}});
   if(texts.size)rw.on('[data-t]',{element(e){const v=texts.get(e.getAttribute('data-t'));if(v===undefined)return;
       if(e.tagName==='meta')return void e.setAttribute('content',amp(v));

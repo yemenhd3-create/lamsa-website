@@ -2,7 +2,7 @@ import shutil,re
 def run(out):
     sys.path.insert(0,'app'); import v7
     import glob
-    for f in ['_worker.js','admin.html','admin.js','panel.css','order.js','live.js','chat.js','sw.js','motion.js','v7.css']: shutil.copy('app/'+f,out+'/'+f)
+    for f in ['_worker.js','admin.html','admin.js','panel.css','order.js','live.js','mascot.js','chat.js','sw.js','motion.js','v7.css']: shutil.copy('app/'+f,out+'/'+f)
     nav_old='<a href="contact.html">تواصل</a>'
     ar=['index','work','services','about','contact','privacy','404']
     for k in ar:
@@ -32,7 +32,7 @@ def run(out):
         h=finish(h,p[len(out)+1:-5],base)
         h=v7.apply(h,p[len(out)+1:-5])
         if 'panel.css' not in h: h=h.replace('</head>','<link rel="stylesheet" href="/panel.css">\n</head>')
-        open(p,'w').write(h.replace('</body>','<script src="/chat.js"></script>\n</body>'))
+        open(p,'w').write(h.replace('</body>','<script src="/mascot.js"></script>\n<script src="/chat.js"></script>\n</body>'))
 
 import html as H, json, sys, os
 from PIL import Image

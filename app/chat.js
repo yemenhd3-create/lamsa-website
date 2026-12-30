@@ -15,8 +15,8 @@ lbl.append(el('b','',open),sub);b.append(slot,lbl);
 let timer,swap,step=0,now='';
 const put=(n,m)=>{pic.src=POSE(n);boy.dataset.pose=n;boy.classList.remove('duck');sub.textContent=mood.textContent=MOOD[m]};
 const show=(n,m)=>{clearTimeout(swap);if(n===now)return void(sub.textContent=mood.textContent=MOOD[m]);const first=!now;now=n;if(first||still)return put(n,m);boy.classList.add('duck');swap=setTimeout(()=>put(n,m),140)};
-// at rest he stands, and every few seconds does one trick in turn: wave, jump, tornado spin, birds, flip
-const TRICKS=['wave','jump','tornado','birds','flip'],NS='http://www.w3.org/2000/svg';if(!still)for(const n of['wave-body','wave-hand'])new Image().src=POSE(n);
+// at rest he stands, and every few seconds performs. The big acts are in mascot.js
+const SHOW=['superflip','wave','magic','tornado','breakdance','birds'],NS='http://www.w3.org/2000/svg';if(!still){for(const n of['wave-body','wave-hand'])new Image().src=POSE(n);setTimeout(()=>window.LamsaActs?.load('superflip'),300)}
 let turn=0,fx=null,moves=[];
 const stop=()=>{for(const a of moves)a.cancel();moves=[];if(fx)fx.remove();fx=null;pic.style.visibility='';delete boy.dataset.trick};
 const run=(e,frames,opt)=>moves.push(e.animate(frames,opt));
@@ -28,7 +28,6 @@ wave(){const d=box(),hand=el('img'),body=el('img');hand.src=POSE('wave-hand');bo
 body.decode().catch(()=>{}).then(()=>{if(fx===d)pic.style.visibility='hidden'});
 run(hand,[0,56,4,56,4,56,4,50,0].map(r=>({rotate:r+'deg'})),{duration:2400,easing:'ease-in-out'});
 run(d,[{rotate:'0deg'},{rotate:'-3deg',offset:.15},{rotate:'-3deg',offset:.85},{rotate:'0deg'}],{duration:2400});return 2400},
-jump(){const h=up()*.42;run(boy,[{transform:'none'},{transform:'scale(1.14,.84)',offset:.14},{transform:`translateY(${-h}px) scale(.92,1.1)`,offset:.4},{transform:`translateY(${-h*1.08}px)`,offset:.5},{transform:'translateY(0) scale(1.16,.82)',offset:.72},{transform:`translateY(${-h*.25}px)`,offset:.85},{transform:'none'}],{duration:1150,easing:'ease-in-out'});return 1150},
 tornado(){const d=box(),s=svg('svg',{viewBox:'0 0 100 160',class:'swirl',preserveAspectRatio:'none'},d);
 [[150,13],[126,19],[101,26],[76,32],[51,39],[27,46]].forEach(([y,r],n)=>{const c=svg('ellipse',{cx:50,cy:y,rx:r,ry:r*.2+2,pathLength:100,'stroke-dasharray':'55 45'},s);run(c,[{strokeDashoffset:n*17},{strokeDashoffset:n*17-500}],{duration:1800,easing:'linear'})});
 run(s,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:1800});
@@ -42,13 +41,29 @@ run(wing,[{transform:'scaleY(1)'},{transform:'scaleY(-.5)'},{transform:'scaleY(1
 const f=[];for(let k=0;k<=24;k++){const q=k/24*2*Math.PI+n*2*Math.PI/3,x=Math.cos(q)*w*.5,y=Math.sin(q)*h*.09,near=(Math.sin(q)+1)/2,dir=Math.sin(q)>0?-1:1;
 f.push({transform:`translate(${x}px,${y}px) scale(${dir*(.72+near*.4)},${.72+near*.4})`})}
 run(s,f,{duration:T,iterations:3});run(s,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.9},{opacity:0}],{duration:T*3})}
-run(pic,[0,-5,5,-5,5,0].map(r=>({transform:`rotate(${r}deg)`})),{duration:T*3,easing:'ease-in-out'});return T*3},
-flip(){const h=up()*.45;run(boy,[{transform:'none'},{transform:'scale(1.12,.86)',offset:.15},{transform:`translateY(${-h*.7}px)`,offset:.3},{transform:`translateY(${-h*.7}px)`,offset:.72},{transform:'translateY(0) scale(1.12,.86)',offset:.86},{transform:'none'}],{duration:1300,easing:'ease-in-out'});
-run(pic,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:760,delay:240,easing:'ease-in-out',composite:'replace'});return 1300}};
-const rest=()=>{clearTimeout(timer);stop();show('welcome',step%2);if(still)return;timer=setTimeout(perform,step++?4200:1500)};
-const perform=()=>{if(document.hidden||!pic.offsetHeight)return void(timer=setTimeout(perform,2000));const name=TRICKS[turn++%TRICKS.length];show(name==='jump'||name==='flip'?'happy':'welcome',1);
-timer=setTimeout(()=>{boy.dataset.trick=name;const ms=trick[name]();timer=setTimeout(rest,ms+60)},220)};
-const act=(n,m,ms)=>{clearTimeout(timer);stop();show(n,m);if(ms)timer=setTimeout(()=>{step=1;rest()},ms)};
+run(pic,[0,-5,5,-5,5,0].map(r=>({transform:`rotate(${r}deg)`})),{duration:T*3,easing:'ease-in-out'});return T*3}};
+const A=window.LamsaActs;let act_=null,asleep=false,idle;
+const host=()=>boy.closest('dialog')||document.body;
+const target=()=>document.querySelector('.dock .wa');
+const perform_=name=>{act_=A.play(name,{pic,host:host(),target:name==='point'?target():null,shake:document.querySelector('.dock')});return act_.done};
+const quit=()=>{if(act_){act_.stop();act_=null}};
+const calm=()=>{clearTimeout(timer);stop();quit()};
+const rest=()=>{calm();asleep=false;show('welcome',step%2);if(still)return;timer=setTimeout(perform,step++?4500:1600)};
+const busyNow=()=>document.hidden||!pic.offsetHeight||document.querySelector('dialog[open]:not(.bot)');
+const perform=()=>{if(busyNow())return void(timer=setTimeout(perform,2000));
+// over the open chat only the tricks that stay on top of the window
+const list=host()===document.body?SHOW:['wave','breakdance','birds','tornado'];const name=list[turn++%list.length];show('welcome',1);
+timer=setTimeout(()=>{if(trick[name]){boy.dataset.trick=name;const ms=trick[name]();timer=setTimeout(rest,ms+60)}else{const me=()=>act_;const p=perform_(name),mine=me();p.then(()=>{if(act_===mine&&mine){act_=null;rest()}})}},220)};
+const act=(n,m,ms)=>{calm();asleep=false;show(n,m);if(ms)timer=setTimeout(()=>{step=1;rest()},ms)};
+// one-off acts: run, then back to standing
+const once=name=>{calm();show('welcome',1);const p=perform_(name),mine=act_;p.then(()=>{if(act_===mine){act_=null;rest()}})};
+// nobody touching the page for a while: he dozes off, and wakes with a start at the next touch or scroll
+const stir=()=>{clearTimeout(idle);if(still)return;if(asleep){asleep=false;once('wake')}
+idle=setTimeout(()=>{if(busyNow()||host()!==document.body)return stir();calm();asleep=true;perform_('sleep')},40000)};
+for(const ev of['pointerdown','keydown','scroll','touchstart'])addEventListener(ev,stir,{passive:true});
+// a scroll while he is in the air: the drawing is fixed to the screen, so he finishes where he stands
+let cheered=false;addEventListener('scroll',()=>{if(still||cheered||host()!==document.body||asleep||busyNow())return;
+if(scrollY>600&&innerHeight+scrollY>=document.documentElement.scrollHeight-260){cheered=true;once('point')}},{passive:true});
 const dg=el('dialog','bot'),head=el('header'),x=el('button','x',close),log=el('div','log'),nav=el('nav'),form=el('form'),inp=el('input'),go=el('button','go',send);
 dg.setAttribute('aria-label',title);x.type='button';const who=el('div','who');who.append(el('b','',title),mood);head.append(who,x);log.setAttribute('aria-live','polite');
 const a1=el('a','',order);a1.href=lang==='ar'?'/order':'/lang/order-'+lang;const a2=el('a','',wa);a2.href='https://wa.me/967770976559';a2.target='_blank';a2.rel='noopener';nav.append(a1,a2);
@@ -56,7 +71,7 @@ inp.maxLength=500;inp.placeholder=ph;inp.setAttribute('aria-label',ph);form.appe
 const dock=document.querySelector('.dock'),wide=matchMedia('(min-width:760px)');
 if(dock){const place=()=>{if(wide.matches){document.body.append(b);dock.classList.remove('has-buddy');document.body.classList.remove('has-buddy')}else{dock.prepend(b);dock.classList.add('has-buddy');document.body.classList.add('has-buddy')}};wide.addEventListener('change',place);place();
 const w=dock.querySelector('.wa');if(w)w.setAttribute('aria-label',w.textContent.trim())}
-rest();
+rest();stir();
 // keyboard up: lift the sheet above it so the input stays in view
 const vv=window.visualViewport;if(vv){const fit=()=>{const h=document.documentElement.clientHeight,kb=Math.max(0,h-vv.height-vv.offsetTop),up=dg.open&&kb>120;dg.classList.toggle('kb',up);dg.style.marginBottom=up?kb+'px':'';dg.style.maxHeight=up?Math.min(vv.height-8,h*.7)+'px':'';if(up)log.scrollTop=log.scrollHeight};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);dg.addEventListener('close',fit)}
 const grow=change=>{const a=dg.open&&!still?dg.offsetHeight:0;change();log.scrollTop=log.scrollHeight;const z=a&&dg.offsetHeight;if(z&&z!==a)dg.animate([{height:a+'px'},{height:z+'px'}],{duration:320,easing:'ease-out'})};

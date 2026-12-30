@@ -133,3 +133,5 @@ dialog.bot{overflow:visible}
 .stand .fx .bird{position:absolute;left:calc(50% - 11px);top:-8px;width:22px;height:17px;overflow:visible}
 .bird .b{fill:#3d9bd6}.bird .w{fill:#1f6fa8;transform-origin:12px 13px}.bird .t{fill:#1f6fa8}.bird .e{fill:#10222f}
 .stand[data-trick] .buddy{animation:none!important}
+
+canvas.act{position:fixed;left:0;top:0;z-index:1000;pointer-events:none}

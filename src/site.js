@@ -9,8 +9,6 @@ import m7 from './media/v-perfume.jpg';
 import m8 from './media/v-perfume.mp4';
 import m9 from './media/w-aqal-winter.webp';
 import m10 from './media/w-lamsa-ad.mp3';
-import m20 from './media/w-voice-clone.mp3';
-import m21 from './media/w-voice-omar.mp3';
 import m11 from './media/w-arafat-men.webp';
 import m12 from './media/w-arafat-sea.webp';
 import m13 from './media/w-king-soon.webp';
@@ -132,7 +130,7 @@ export function start(){document.documentElement.classList.add("file-embed");
  window.bind();
 })();
 
-const A={"dress-ad.webp":m0,"dress-raw.webp":m1,"logo-light.webp":m2,"perfume-raw.webp":m3,"perfume.webp":m4,"v-coffee.jpg":m5,"v-coffee.mp4":m6,"v-perfume.jpg":m7,"v-perfume.mp4":m8,"w-aqal-winter.webp":m9,"w-lamsa-ad.mp3":m10,"w-voice-clone.mp3":m20,"w-voice-omar.mp3":m21,"w-arafat-men.webp":m11,"w-arafat-sea.webp":m12,"w-king-soon.webp":m13,"w-monaseb.webp":m14,"w-rasheed.webp":m15,"w-shaibani.webp":m16,"w-trend.webp":m17},app=document.getElementById('app');let cur='index';
+const A={"dress-ad.webp":m0,"dress-raw.webp":m1,"logo-light.webp":m2,"perfume-raw.webp":m3,"perfume.webp":m4,"v-coffee.jpg":m5,"v-coffee.mp4":m6,"v-perfume.jpg":m7,"v-perfume.mp4":m8,"w-aqal-winter.webp":m9,"w-lamsa-ad.mp3":m10,"w-arafat-men.webp":m11,"w-arafat-sea.webp":m12,"w-king-soon.webp":m13,"w-monaseb.webp":m14,"w-rasheed.webp":m15,"w-shaibani.webp":m16,"w-trend.webp":m17},app=document.getElementById('app');let cur='index';
 function show(key,hash){const t=document.querySelector('template[data-p="'+key+'"]');if(!t)return;cur=key;app.replaceChildren(t.content.cloneNode(true));
  document.documentElement.lang=t.dataset.lang;document.documentElement.dir=t.dataset.dir;app.closest("[dir]")?.setAttribute("dir",t.dataset.dir);app.querySelectorAll('[data-a]').forEach(i=>i.src=A[i.dataset.a]);app.querySelectorAll('[data-poster]').forEach(i=>i.poster=A[i.dataset.poster]);window.bind();
  const e=hash&&document.getElementById(hash);if(e){if(e.id==='pick')e.querySelector('details').open=true;e.scrollIntoView();}else if(hash!==null){app.scrollIntoView({behavior:'instant'});scrollTo({top:0,behavior:'instant'});}}

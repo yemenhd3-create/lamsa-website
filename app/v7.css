@@ -92,3 +92,5 @@ html[dir=rtl] .cycle svg{transform:scaleX(-1)}
 .phone.slides{aspect-ratio:4/5}
 @media(max-width:759px){#real .real{grid-template-columns:repeat(3,1fr);gap:8px}#real .real b{font-size:13px}#real .real small{font-size:11px}}
 .tile img[src$="s-4.webp"]{object-position:center 92%}
+.nf{text-align:center;min-height:46vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+.nf .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px}

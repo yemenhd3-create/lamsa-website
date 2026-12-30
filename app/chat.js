@@ -5,22 +5,21 @@ fetch('/api/public').then(r=>r.ok?r.json():null).then(d=>{if(!d?.assistant)retur
 const u=d.ui||{},pick=(k,v)=>u['u.chat.'+lang+'.'+k]??v;
 const[open,title,close,hello,chips,ph,send,order,wa,note,fail,rate]=L[lang].map((v,i)=>Array.isArray(v)?v.map((x,j)=>pick(i+'.'+j,x)):pick(i,v));
 const b=el('button','botbtn');b.type='button';b.setAttribute('aria-label',open);
-// the boy lives in an arch: in the bottom bar on phones, in the corner on wide screens. A few still poses;
-// on every change he ducks behind the sill and comes back up
+// the boy stands whole: on the bottom bar on phones, in the corner on wide screens. A few still poses;
+// a quick fade between them. There is one element for him: it moves between the bar and the chat window
 const POSE=n=>'/media/buddy-'+n+'.webp';for(const n of['welcome','idle','happy','thinking'])new Image().src=POSE(n);
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOOD={ar:['متصل، جاهز لخدمتك','أهلاً! عندك سؤال؟','يفكّر...','تفضّل، هذا الرد'],en:['Online, ready to help','Hi! Any question?','Thinking...','Here you go'],zh:['在线，随时为您服务','您好！有问题吗？','思考中…','回复好了'],tr:['Çevrim içi, hazır','Merhaba! Sorunuz?','Düşünüyor...','İşte cevabınız'],es:['En línea, para ayudarle','¡Hola! ¿Alguna duda?','Pensando...','Aquí tiene']}[lang];
-const arch=()=>{const a=el('span','arch'),i=el('img','buddy');i.alt='';i.draggable=false;a.append(i);return a};
-const boy=arch(),face=arch(),lbl=el('span','lbl'),sub=el('small'),mood=el('small');face.classList.add('face');
-lbl.append(el('b','',open),sub);b.append(boy,lbl);
+const boy=el('span','stand'),pic=el('img','buddy'),slot=el('span','slot'),lbl=el('span','lbl'),sub=el('small'),mood=el('small');pic.alt='';pic.draggable=false;boy.append(pic);slot.append(boy);
+lbl.append(el('b','',open),sub);b.append(slot,lbl);
 let timer,swap,step=0,now='';
-const put=(n,m)=>{for(const a of[boy,face]){a.firstChild.src=POSE(n);a.dataset.pose=n;a.classList.remove('duck')}sub.textContent=mood.textContent=MOOD[m]};
-const show=(n,m)=>{clearTimeout(swap);if(n===now)return void(sub.textContent=mood.textContent=MOOD[m]);const first=!now;now=n;if(first||still)return put(n,m);boy.classList.add('duck');face.classList.add('duck');swap=setTimeout(()=>put(n,m),140)};
+const put=(n,m)=>{pic.src=POSE(n);boy.dataset.pose=n;boy.classList.remove('duck');sub.textContent=mood.textContent=MOOD[m]};
+const show=(n,m)=>{clearTimeout(swap);if(n===now)return void(sub.textContent=mood.textContent=MOOD[m]);const first=!now;now=n;if(first||still)return put(n,m);boy.classList.add('duck');swap=setTimeout(()=>put(n,m),140)};
 const loop=[['welcome',1,5000],['idle',0,6000],['welcome',0,5000],['happy',0,1800]];
 const rest=()=>{clearTimeout(timer);const[n,m,ms]=loop[step%loop.length];step++;show(n,m);if(!still)timer=setTimeout(rest,ms)};
 const act=(n,m,ms)=>{clearTimeout(timer);show(n,m);if(ms)timer=setTimeout(()=>{step=1;rest()},ms)};
 const dg=el('dialog','bot'),head=el('header'),x=el('button','x',close),log=el('div','log'),nav=el('nav'),form=el('form'),inp=el('input'),go=el('button','go',send);
-dg.setAttribute('aria-label',title);x.type='button';const who=el('div','who');who.append(el('b','',title),mood);head.append(face,who,x);log.setAttribute('aria-live','polite');
+dg.setAttribute('aria-label',title);x.type='button';const who=el('div','who');who.append(el('b','',title),mood);head.append(who,x);log.setAttribute('aria-live','polite');
 const a1=el('a','',order);a1.href=lang==='ar'?'/order':'/lang/order-'+lang;const a2=el('a','',wa);a2.href='https://wa.me/967770976559';a2.target='_blank';a2.rel='noopener';nav.append(a1,a2);
 inp.maxLength=500;inp.placeholder=ph;inp.setAttribute('aria-label',ph);form.append(inp,go);dg.append(head,log,nav,form,el('small','',note));document.body.append(b,dg);
 const dock=document.querySelector('.dock'),wide=matchMedia('(min-width:760px)');
@@ -36,8 +35,10 @@ async function ask(q){q=q.trim();if(!q||busy)return;busy=true;cw.remove();say(q,
 try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang,messages:hist.slice(-6)})});const j=await r.json();
 if(!r.ok)throw j;grow(()=>w.textContent=j.reply);hist.push({role:'assistant',content:j.reply});act('happy',3,3500)}catch(e){grow(()=>w.textContent=e?.error==='rate'?rate:fail);hist.pop();act('welcome',1,3000)}
 log.scrollTop=log.scrollHeight;busy=false}
-form.onsubmit=e=>{e.preventDefault();ask(inp.value)};let flyer;const land=()=>{flyer?.remove();flyer=null;face.style.visibility=boy.style.visibility=''};dg.addEventListener('close',land);
-const fly=from=>{const to=face.getBoundingClientRect();if(!from.width||!to.width)return;flyer=boy.cloneNode(true);flyer.classList.remove('duck');flyer.classList.add('flyer');Object.assign(flyer.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',visibility:''});dg.append(flyer);face.style.visibility=boy.style.visibility='hidden';
-flyer.animate([{transform:'none'},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`}],{duration:520,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'}).finished.then(()=>{face.style.visibility='';flyer?.remove();flyer=null},()=>{})};
-b.onclick=()=>{if(dg.open)return;if(!busy)act('welcome',1,3000);const from=boy.getBoundingClientRect();dg.showModal();inp.blur();if(!still)fly(from)};x.onclick=()=>dg.close();dg.onclick=e=>{if(e.target===dg)dg.close()};
+form.onsubmit=e=>{e.preventDefault();ask(inp.value)};// he jumps from where he was to where he now is
+const hop=from=>{const to=pic.getBoundingClientRect();if(still||!from?.height||!to.height)return;const dx=from.left+from.width/2-to.left-to.width/2,dy=from.bottom-to.bottom,k=from.height/to.height;
+pic.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`},{transform:`translate(${dx/2}px,${dy/2-36}px) scale(${(1+k)/2})`,offset:.55},{transform:'none'}],{duration:620,easing:'cubic-bezier(.35,.6,.3,1)'})};
+let left;const leaving=()=>{left=pic.getBoundingClientRect()},shut=()=>{leaving();dg.close()};
+dg.addEventListener('cancel',leaving);dg.addEventListener('close',()=>{slot.append(boy);hop(left);left=null});
+b.onclick=()=>{if(dg.open)return;if(!busy)act('welcome',1,3000);const from=pic.getBoundingClientRect();dg.showModal();inp.blur();dg.append(boy);hop(from)};x.onclick=shut;dg.onclick=e=>{if(e.target===dg)shut()};
 }).catch(()=>{});})();

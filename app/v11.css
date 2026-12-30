@@ -9,11 +9,13 @@
 .fbody{border-top:1px solid var(--line);padding:4px 0 12px}
 .fbody>section{margin:0;padding-inline:12px;background:none;border:0}
 .fbody .cycle{margin:14px auto 0}
-.m3{width:52px;height:52px;object-fit:contain}
-.m3.dot{border-radius:16px;background:color-mix(in srgb,var(--acc) 18%,transparent)}
-.sic.has3{background:none;width:46px;height:46px}.sic.has3 .m3{width:46px;height:46px}
-.sphero .sic.big.has3{background:none;box-shadow:none;width:112px;height:112px}.sphero .sic.big.has3 .m3{width:112px;height:112px}
-.sart{display:block;width:min(100%,340px);height:auto;margin:14px auto 4px}
+.m3{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;border:1px solid #DCC593;background:linear-gradient(145deg,#FFFDF8,#F0E2C4);color:#4A3520;box-sizing:border-box}
+.m3 svg{width:56%;height:56%}.m3 .g{fill:#C99A45;opacity:.55}
+.sic.has3{background:none;width:46px;height:46px}.sic.has3 .m3{width:46px;height:46px;border-radius:14px}
+.sphero .sic.big.has3{background:none;box-shadow:none;width:88px;height:88px}.sphero .sic.big.has3 .m3{width:88px;height:88px;border-radius:26px}
+.svid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin:16px auto;padding:0 14px}
+.svid figure{margin:0;min-width:0;text-align:center}.svid video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:#2A1F16}
+.svid figcaption{display:grid;gap:2px;padding-top:6px;font-size:13px}.svid figcaption span{color:var(--muted);font-size:12px}.svid figcaption .more{display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:44px}.svid figcaption .more svg{width:18px;height:18px}
 @keyframes m3float{to{transform:translateY(-4px)}}
 .m3.m3on{animation:m3float 2.8s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){.m3.m3on{animation:none}}

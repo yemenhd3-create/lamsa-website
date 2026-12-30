@@ -21,5 +21,5 @@ document.querySelectorAll('select[data-pick]').forEach(sel=>{
 const openFor=()=>{const t=location.hash.length>1&&document.getElementById(location.hash.slice(1));const d=t&&t.closest('details.fold');if(d){d.open=true;t.scrollIntoView()}};
 addEventListener('hashchange',openFor);openFor();
 // icons move only while they are on screen
-if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('m3on',e.isIntersecting)));document.querySelectorAll('img.m3').forEach(i=>io.observe(i))}
+if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('m3on',e.isIntersecting)));document.querySelectorAll('.m3').forEach(i=>io.observe(i))}
 })();

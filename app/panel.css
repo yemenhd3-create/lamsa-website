@@ -42,6 +42,7 @@
 .botbtn span{position:relative;margin-top:-3px;min-width:54px;padding:3px 8px;border-radius:999px;border:1px solid var(--acc);background:var(--card);font-size:12px;font-weight:700;line-height:1.5;white-space:nowrap}
 .botbtn .hi{position:absolute;bottom:100%;inset-inline-end:2px;padding:4px 10px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:12px;font-style:normal;white-space:nowrap;pointer-events:none}
 @media(max-width:759px){body:has(.dock):not(:has(.smart-dock:not(.past-hero)))>.botbtn{bottom:calc(78px + env(safe-area-inset-bottom))}}
+@media(max-width:360px){.botbtn{width:48px}.botbtn .buddy{width:48px;height:60px}.botbtn span{min-width:46px;padding:2px 4px;font-size:11px}}
 @media(min-width:760px){.botbtn{inset-inline-end:18px;bottom:18px;width:92px}.botbtn .buddy{width:92px;height:118px}}
 .bot header .face{width:54px;height:60px;object-fit:contain;object-position:bottom}
 .bot header b{flex:1;margin-inline-start:10px}

@@ -22,7 +22,6 @@ def run(out):
     new=['order','companies']+[f'lang/{k}-{l}' for k in ('order','companies') for l in ('en','zh','tr','es')]
     sm=open(out+'/sitemap.xml').read()
     open(out+'/sitemap.xml','w').write(sm.replace('</urlset>',''.join(f'<url><loc>{base}/{u}</loc></url>' for u in new)+'</urlset>'))
-    shutil.copy('app/media/w-shein.webp',out+'/media/w-shein.webp')
     logo=Image.open(out+'/media/logo-light.webp').convert('RGBA')
     dark=Image.new('RGBA',logo.size,(42,29,21,0)); dark.putalpha(logo.getchannel('A')); dark.save(out+'/media/logo-dark.webp',lossless=True)
     open(out+'/site.css','a').write(open('app/cream.css').read())

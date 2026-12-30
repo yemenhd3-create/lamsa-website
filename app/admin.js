@@ -39,8 +39,8 @@ $('#csv').onclick=()=>{const cols=['id','created','name','phone','business','ser
  const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff'+rows.join('\n')],{type:'text/csv'})),download:'lamsa-orders.csv'});document.body.append(a);a.click();a.remove()};
 async function loadWorks(){const pub=await api('public');const html=await(await fetch('/work')).text();const doc=new DOMParser().parseFromString(html,'text/html');
  const box=$('#works');box.textContent='';
- const card=(vid,name,label,added)=>{const hidden=pub.hidden.includes(vid);return el('article',{class:hidden?'off':''},el('img',{src:'https://i.ytimg.com/vi/'+vid+'/mqdefault.jpg',alt:'',loading:'lazy'}),el('div',{},el('b',{},name),el('small',{},label+(hidden?' · مخفي':'')),
-  el('a',{href:'https://youtu.be/'+vid,target:'_blank',rel:'noopener'},'فيديو')),
+ const card=(vid,name,label,added)=>{const hidden=pub.hidden.includes(vid);const pic=vid.endsWith('.webp');return el('article',{class:hidden?'off':''},el('img',{src:pic?'/media/'+vid:'https://i.ytimg.com/vi/'+vid+'/mqdefault.jpg',alt:'',loading:'lazy'}),el('div',{},el('b',{},name),el('small',{},label+(hidden?' · مخفي':'')),
+  el('a',{href:pic?'/media/'+vid:'https://youtu.be/'+vid,target:'_blank',rel:'noopener'},pic?'صورة':'فيديو')),
   added?el('button',{type:'button',class:'mini danger',onclick:async()=>{if(confirm('إزالة «'+name+'» من الموقع؟')){await api('admin/works','DELETE',{vid});loadWorks()}}},'إزالة')
   :el('button',{type:'button',class:'mini',onclick:async()=>{await api('admin/hidden','POST',{vid,hide:!hidden});loadWorks()}},hidden?'إظهار':'إخفاء'))};
  for(const w of pub.works)box.append(card(w.vid,w.name,w.label,true));

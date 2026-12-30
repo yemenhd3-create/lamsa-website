@@ -77,3 +77,7 @@ html[dir=rtl] .cycle svg{transform:scaleX(-1)}
 @media(max-width:759px){body.atcycle>.botbtn{visibility:hidden}}
 .steps.thread.five li:nth-child(5){--c:var(--acc)}
 @media(min-width:760px){.steps.thread.five{grid-template-columns:repeat(5,1fr)}}
+.real .sample .shot{aspect-ratio:4/5}
+.phone.slides{aspect-ratio:4/5}
+@media(max-width:759px){#real .real{grid-template-columns:repeat(3,1fr);gap:8px}#real .real b{font-size:13px}#real .real small{font-size:11px}}
+.tile img[src$="s-4.webp"]{object-position:center 92%}

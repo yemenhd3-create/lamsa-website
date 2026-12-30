@@ -132,7 +132,7 @@ const FACTS=`لمسة (Lamsa): وكالة تسويق محلية برؤية عا�
 مبادئنا: لا ننشر قبل موافقة العميل، لا نضمن المبيعات، التكلفة تُعرف قبل أي التزام.
 يرسل العميل صور بضاعته من جواله ونتولى الباقي.
 الطلب: من صفحة «اطلب خدمة» في الموقع أو واتساب 770976559 (+967).
-أمثلة أعمال سابقة في صفحة «أعمالنا» وقناة يوتيوب.
+صفحة «أعمالنا» فيها نماذج تصميم توضيحية، وليست أعمالاً لعملاء. ولمسة لها قناة يوتيوب.
 للشركات التي تريد مخاطبة السوق اليمني والعربي بالعربية (ومنها الشركات الصينية والإقليمية): نكيّف الإعلان بالعربية نصاً وتصميماً وفيديو وصوتاً، وصفحة «للشركات» في الموقع.`;
 const PRICE_Q=/(سعر(?!\s*المناسب)|أسعار|اسعار|بكم|كم\s*(يكلف|تكلف|ثمن|حق|تاخذ|تأخذ)|تكلفة|تكلفه|\bprice|\bcost|how much|价格|多少钱|费用|fiyat|ücret|precio|cuánto|cuanto)/i;
 const MONEY=/(\d[\d.,]*\s*(ريال|ر\.ي|دولار|سعودي|يمني|\$|sar|yer|usd|rial|dollar|元|tl\b)|(\$|usd|sar|yer)\s*\d)/i;
@@ -274,7 +274,7 @@ async function api(req,env,path,ctx){
     if(m==='DELETE'){await db.prepare('DELETE FROM works WHERE vid=?').bind(String(body.vid)).run();return J({ok:true});}
   }
   if(path==='admin/hidden'&&m==='POST'){
-    const vid=String(body.vid||'');if(!/^[A-Za-z0-9_-]{11}$/.test(vid))return J({error:'fields'},400);
+    const vid=String(body.vid||'');if(!/^([A-Za-z0-9_-]{11}|s-[1-6]\.webp)$/.test(vid))return J({error:'fields'},400);
     await db.prepare(body.hide?'INSERT OR IGNORE INTO hidden(vid) VALUES(?)':'DELETE FROM hidden WHERE vid=?').bind(vid).run();return J({ok:true});
   }
   if(path==='admin/assistant'){
@@ -320,9 +320,9 @@ async function api(req,env,path,ctx){
   if(path==='admin/notice'&&m==='POST'){await put(db,'notice',clean(body.notice,200));return J({ok:true});}
   return J({error:'not found'},404);
 }
-// The two looks of the site. The manager picks one; ?theme= shows either without saving it.
+// The two looks of the site. Beige is the default; the manager picks one; ?theme= shows either without saving it.
 const THEMES=['dark','cream'];
-const theme=async db=>{const t=await get(db,'theme');return THEMES.includes(t)?t:'dark'};
+const theme=async db=>{const t=await get(db,'theme');return THEMES.includes(t)?t:'cream'};
 async function page(req,env,u){
   const fresh=new Request(req);fresh.headers.delete('if-none-match');fresh.headers.delete('if-modified-since');
   const r=await env.ASSETS.fetch((req.headers.get('accept')||'').includes('text/html')?fresh:req);
@@ -335,12 +335,12 @@ async function page(req,env,u){
       texts=new Map((await env.DB.prepare('SELECT k,v FROM texts').all()).results.map(x=>[x.k,x.v]));
       plans=(await items(env.DB,'plan')).filter(p=>p.visible);pays=(await items(env.DB,'pay')).filter(p=>p.visible);}
   }catch(e){console.log('page',e.message)}}
-  if(!THEMES.includes(t))t='dark';
+  if(!THEMES.includes(t))t='cream';
   const h=new Headers(r.headers);h.delete('etag');h.set('cache-control','no-store');
   const out=new Response(r.body,{status:r.status,headers:h});
   const css=colorCss(colors[t],t);let lang='ar';
   const rw=new HTMLRewriter().on('html',{element(e){const l=e.getAttribute('lang');if(LANGS.includes(l))lang=l;if(t==='cream')e.setAttribute('data-theme','cream')}});
-  if(t==='cream')rw.on('meta[name="theme-color"]',{element(e){e.setAttribute('content',colors.cream?.bg||'#f6f0e6')}})
+  rw.on('meta[name="theme-color"]',{element(e){e.setAttribute('content',colors[t]?.bg||(t==='cream'?'#f5efe6':'#0c0a09'))}})
     .on('img[src$="logo-light.webp"]',{element(e){e.setAttribute('src',e.getAttribute('src').replace('logo-light','logo-dark'))}});
   if(css)rw.on('body',{element(e){e.append(`<style>${css}</style>`,{html:true})}});
   if(texts.size)rw.on('[data-t]',{element(e){const v=texts.get(e.getAttribute('data-t'));if(v===undefined)return;

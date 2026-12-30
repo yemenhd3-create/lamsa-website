@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>لوحة لمسة</title><meta name="theme-color" content="#0c0a09"><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/panel.css"></head>
+<title>لوحة لمسة</title><meta name="theme-color" content="#f5efe6"><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/panel.css"></head>
 <body class="adm">
 <header class="ahead"><img src="/media/logo-light.webp" alt="لمسة" width="105" height="46"><b>لوحة المدير</b><button id="logout" type="button" class="mini" hidden>خروج</button></header>
 <main class="awrap">
@@ -38,11 +38,11 @@
 <section id="t-cust" hidden><div class="box"><h3>حسابات العملاء</h3><p class="meta">رقم العميل غير موثّق برسالة، فتأكد منه قبل تغيير كلمة سره.</p><label class="chk"><input type="checkbox" id="signup"> التسجيل مفتوح للزوار</label></div><div id="custList"></div></section>
 <section id="t-set" hidden>
 <form id="themeF" class="box"><h3>شكل الموقع</h3><p>نفس التصميم والترتيب بنمطين من الألوان. الحفظ يغيّره لكل الزوار.</p>
-<label class="chk"><input type="radio" name="theme" value="dark"> الداكن (الحالي)</label>
-<label class="chk"><input type="radio" name="theme" value="cream"> البيج والذهبي</label>
+<label class="chk"><input type="radio" name="theme" value="cream"> البيج والذهبي (الأساسي)</label>
+<label class="chk"><input type="radio" name="theme" value="dark"> الداكن</label>
 <div class="row"><a class="mini" href="/?theme=dark" target="_blank">معاينة الداكن</a><a class="mini" href="/?theme=cream" target="_blank">معاينة البيج</a></div>
 <button class="go">حفظ الشكل</button></form>
-<form id="colorF" class="box"><h3>ألوان الموقع</h3><label>النمط الذي تعدّله<select name="theme"><option value="dark">الداكن</option><option value="cream">البيج والذهبي</option></select></label><div class="grid"><label>الخلفية<input type="color" name="bg"></label><label>البطاقات<input type="color" name="card"></label><label>النص<input type="color" name="ink"></label><label>اللون المميز<input type="color" name="acc"></label><label>الأزرار<input type="color" name="btn"></label></div><p id="contrast" class="meta"></p><div class="row"><button class="go">حفظ الألوان</button><button type="button" class="mini" id="colorReset">ارجع للألوان الأصلية</button></div></form>
+<form id="colorF" class="box"><h3>ألوان الموقع</h3><label>النمط الذي تعدّله<select name="theme"><option value="cream">البيج والذهبي</option><option value="dark">الداكن</option></select></label><div class="grid"><label>الخلفية<input type="color" name="bg"></label><label>البطاقات<input type="color" name="card"></label><label>النص<input type="color" name="ink"></label><label>اللون المميز<input type="color" name="acc"></label><label>الأزرار<input type="color" name="btn"></label></div><p id="contrast" class="meta"></p><div class="row"><button class="go">حفظ الألوان</button><button type="button" class="mini" id="colorReset">ارجع للألوان الأصلية</button></div></form>
 <form id="noticeF" class="box"><h3>شريط الإعلان أعلى الموقع</h3><label>النص (اتركه فارغاً لإخفائه)<input name="notice" maxlength="200"></label><button class="go">حفظ</button></form>
 <div class="box"><h3>إشعار الطلبات الجديدة</h3><p id="pushState"></p><button type="button" class="go" id="pushOn">فعّل الإشعارات على هذا الجهاز</button><button type="button" class="mini" id="pushTest">أرسل إشعاراً تجريبياً</button></div>
 <form id="botF" class="box"><h3>المساعد الذكي</h3><label class="chk"><input type="checkbox" name="on"> يظهر للزوار</label><label>معلومات يعرفها المساعد (أسعار، أوقات العمل، عروض). يقولها للزوار كما هي.<textarea name="info" rows="5" maxlength="1500"></textarea></label><button class="go">حفظ</button></form>

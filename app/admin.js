@@ -2,14 +2,14 @@
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e};
 const ST={new:'جديد',doing:'قيد العمل',done:'منجز',cancel:'ملغي'},CUR={YER:'ريال يمني',SAR:'ريال سعودي',USD:'دولار'};
 let orders=[],setup=false;
-const ERR={wrong:'كلمة السر غير صحيحة.',locked:'محاولات كثيرة. انتظر 15 دقيقة.',weak:'كلمة السر 10 أحرف على الأقل.',exists:'كلمة السر معيّنة من قبل.',fields:'تأكد من الحقول.',db:'قاعدة البيانات غير مربوطة.',auth:'انتهت الجلسة، ادخل من جديد.'};
+const ERR={wrong:'كلمة السر غير صحيحة.',locked:'محاولات كثيرة. انتظر 15 دقيقة.',weak:'كلمة السر 10 أحرف على الأقل.',exists:'كلمة السر معيّنة من قبل.',fields:'تأكد من الحقول.',db:'قاعدة البيانات غير مربوطة.',code:'رمز الإعداد غير صحيح.',closed:'الإعداد مقفل. أضف SETUP_CODE في إعدادات الاستضافة.',auth:'انتهت الجلسة، ادخل من جديد.'};
 const say=t=>{$('#msg').textContent=t||''};
 async function api(path,method='GET',data){const r=await fetch('/api/'+path,{method,headers:data?{'content-type':'application/json'}:{},body:data?JSON.stringify(data):undefined});
  const j=await r.json().catch(()=>({error:'server'}));if(!r.ok){say(ERR[j.error]||'حدث خطأ، حاول مرة أخرى.');if(j.error==='auth')boot();throw j}return j}
 async function boot(){const s=await api('admin/state');setup=!s.setup;$('#auth').hidden=s.authed;$('#panel').hidden=!s.authed;$('#logout').hidden=!s.authed;
- if(!s.authed){$('#authT').textContent=setup?'أول دخول: عيّن كلمة السر':'دخول المدير';$('#authGo').textContent=setup?'احفظ وادخل':'دخول';$('#authHint').textContent=setup?'اختر كلمة سر من 10 أحرف على الأقل.':'';$('#pw2wrap').hidden=!setup}else{loadOrders()}}
+ if(!s.authed){$('#authT').textContent=setup?'أول دخول: عيّن كلمة السر':'دخول المدير';$('#authGo').textContent=setup?'احفظ وادخل':'دخول';$('#authHint').textContent=setup?'اختر كلمة سر من 10 أحرف على الأقل.':'';$('#pw2wrap').hidden=$('#codewrap').hidden=!setup}else{loadOrders()}}
 $('#auth').onsubmit=async e=>{e.preventDefault();say('');const p=$('#pw').value;if(setup&&p!==$('#pw2').value)return say('الكلمتان غير متطابقتين.');
- await api(setup?'admin/setup':'admin/login','POST',{password:p});e.target.reset();boot()};
+ await api(setup?'admin/setup':'admin/login','POST',{password:p,...(setup&&{code:$('#code').value})});e.target.reset();boot()};
 $('#logout').onclick=async()=>{await api('admin/logout','POST',{});say('');$('#orders').textContent='';boot()};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','texts','plans','cust','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works'){loadWorks();loadAudio()}if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems();if(b.dataset.t==='cust')loadCust()});
 async function loadOrders(){orders=(await api('admin/orders')).orders;draw()}

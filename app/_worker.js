@@ -41,8 +41,11 @@ const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
 const rand=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
-async function pbk(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
-  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:50000},k,256));}
+// 100000 is the ceiling Cloudflare Workers accepts; a hash records its own count, older ones (no count) used 50000
+const ITER=100000;
+async function pbk(pw,salt,iterations){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations},k,256));}
+const outdated=stored=>String(stored).split(':')[2]!==String(ITER);
 const clean=(v,n)=>String(v??'').replace(/[\u0000-\u0008\u000b-\u001f]/g,'').trim().slice(0,n);
 const get=async(db,k)=>(await db.prepare('SELECT v FROM settings WHERE k=?').bind(k).first())?.v;
 const put=(db,k,v)=>db.prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').bind(k,v).run();
@@ -104,8 +107,8 @@ const colorsOf=async db=>{try{return JSON.parse(await get(db,'colors')||'{}')}ca
 // only ever shows orders sent while signed in to it.
 const phoneId=v=>{let d=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===9&&d[0]==='7')d='967'+d;return d.length>=8&&d.length<=15?d:''};
 const cpass=p=>typeof p==='string'&&p.length>=8&&p.length<=128;
-const hashPass=async p=>{const salt=rand();return salt+':'+await pbk(p,salt)};
-const passOk=async(p,stored)=>{const[salt,h]=String(stored||':').split(':');return (await pbk(String(p||''),salt))===h&&!!h};
+const hashPass=async p=>{const salt=rand();return salt+':'+await pbk(p,salt,ITER)+':'+ITER};
+const passOk=async(p,stored)=>{const[salt,h,n]=String(stored||':').split(':');return !!h&&(await pbk(String(p||''),salt,Number(n)||50000))===h};
 async function customer(db,req){const m=(req.headers.get('cookie')||'').match(/(?:^|;\s*)__Host-lamsac=([a-f0-9]{64})/);if(!m)return null;
   const h=await sha(m[1]);const r=await db.prepare('SELECT c.id,c.name,c.phone,s.h FROM csessions s JOIN customers c ON c.id=s.cid WHERE s.h=? AND s.expires>?').bind(h,Date.now()).first();return r||null;}
 const ccookie=(v,age)=>({'set-cookie':`__Host-lamsac=${v}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${age}`});
@@ -136,6 +139,7 @@ async function account(db,req,path,m,body,ip){
     if(await tooMany(db,'c'+ip,10,9e5)||await tooMany(db,'p'+phone,8,9e5))return J({error:'locked'},429);
     const c=phone&&await db.prepare('SELECT id,pass FROM customers WHERE phone=?').bind(phone).first();
     if(!c||!(await passOk(body.password,c.pass))){await mark(db,'c'+ip);await mark(db,'p'+phone);return J({error:'wrong'},401);}
+    if(outdated(c.pass))await db.prepare('UPDATE customers SET pass=? WHERE id=?').bind(await hashPass(body.password),c.id).run();
     return csign(db,c.id);}
   if(!me)return J({error:'auth'},401);
   if(path==='account/logout'&&m==='POST'){await db.prepare('DELETE FROM csessions WHERE h=?').bind(me.h).run();return J({ok:true},200,ccookie('',0));}
@@ -274,10 +278,15 @@ async function api(req,env,path,ctx){
   const hash=await get(db,'password');
   if(path==='admin/state'&&m==='GET')return J({setup:!!hash,authed:!!(await session(db,req))});
   const strong=p=>typeof p==='string'&&p.length>=10&&p.length<=128;
-  const save=async p=>{const salt=rand();await put(db,'password',salt+':'+await pbk(p,salt))};
-  const check=async p=>{const[salt,h]=hash.split(':');return (await pbk(String(p||''),salt))===h};
+  const save=async p=>put(db,'password',await hashPass(p));
+  const check=p=>passOk(p,hash);
   if(path==='admin/setup'&&m==='POST'){
-    if(hash)return J({error:'exists'},409);if(!strong(body.password))return J({error:'weak'},400);
+    if(hash)return J({error:'exists'},409);
+    // the first password can only be set by someone who holds the SETUP_CODE environment secret; without it, setup is closed
+    const code=String(env.SETUP_CODE||'');if(code.length<8)return J({error:'closed'},403);
+    if(await tooMany(db,'s'+ip,5,9e5))return J({error:'locked'},429);
+    if(await sha(String(body.code||''))!==await sha(code)){await mark(db,'s'+ip);return J({error:'code'},403);}
+    if(!strong(body.password))return J({error:'weak'},400);
     await save(body.password);return start(db);
   }
   if(path==='admin/login'&&m==='POST'){
@@ -285,7 +294,7 @@ async function api(req,env,path,ctx){
     const f=await db.prepare('SELECT COUNT(*) n FROM fails WHERE ip=? AND at>?').bind(ip,Date.now()-9e5).first();
     if(f.n>=8)return J({error:'locked'},429);
     if(!(await check(body.password))){await db.prepare('INSERT INTO fails(ip,at) VALUES(?,?)').bind(ip,Date.now()).run();return J({error:'wrong'},401);}
-    await db.prepare('DELETE FROM fails WHERE ip=?').bind(ip).run();return start(db);
+    await db.prepare('DELETE FROM fails WHERE ip=?').bind(ip).run();if(outdated(hash))await save(body.password);return start(db);
   }
   const sid=await session(db,req);
   if(!path.startsWith('admin/'))return J({error:'not found'},404);

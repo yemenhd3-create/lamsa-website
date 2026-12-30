@@ -15,10 +15,40 @@ lbl.append(el('b','',open),sub);b.append(slot,lbl);
 let timer,swap,step=0,now='';
 const put=(n,m)=>{pic.src=POSE(n);boy.dataset.pose=n;boy.classList.remove('duck');sub.textContent=mood.textContent=MOOD[m]};
 const show=(n,m)=>{clearTimeout(swap);if(n===now)return void(sub.textContent=mood.textContent=MOOD[m]);const first=!now;now=n;if(first||still)return put(n,m);boy.classList.add('duck');swap=setTimeout(()=>put(n,m),140)};
-// at rest he stands (the sitting drawings are only for thinking)
-const loop=[['welcome',1,6000],['welcome',0,6000],['happy',0,1800]];
-const rest=()=>{clearTimeout(timer);const[n,m,ms]=loop[step%loop.length];step++;show(n,m);if(!still)timer=setTimeout(rest,ms)};
-const act=(n,m,ms)=>{clearTimeout(timer);show(n,m);if(ms)timer=setTimeout(()=>{step=1;rest()},ms)};
+// at rest he stands, and every few seconds does one trick in turn: wave, jump, tornado spin, birds, flip
+const TRICKS=['wave','jump','tornado','birds','flip'],NS='http://www.w3.org/2000/svg';if(!still)for(const n of['wave-body','wave-hand'])new Image().src=POSE(n);
+let turn=0,fx=null,moves=[];
+const stop=()=>{for(const a of moves)a.cancel();moves=[];if(fx)fx.remove();fx=null;pic.style.visibility='';delete boy.dataset.trick};
+const run=(e,frames,opt)=>moves.push(e.animate(frames,opt));
+const box=()=>{fx=el('span','fx');fx.style.width=pic.offsetWidth+'px';fx.style.height=pic.offsetHeight+'px';boy.append(fx);return fx};
+const svg=(tag,attrs,into)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(into)into.append(e);return e};
+const up=()=>pic.offsetHeight||120;
+const trick={
+wave(){const d=box(),hand=el('img'),body=el('img');hand.src=POSE('wave-hand');body.src=POSE('wave-body');hand.alt=body.alt='';hand.className='hand';d.append(hand,body);
+body.decode().catch(()=>{}).then(()=>{if(fx===d)pic.style.visibility='hidden'});
+run(hand,[0,56,4,56,4,56,4,50,0].map(r=>({rotate:r+'deg'})),{duration:2400,easing:'ease-in-out'});
+run(d,[{rotate:'0deg'},{rotate:'-3deg',offset:.15},{rotate:'-3deg',offset:.85},{rotate:'0deg'}],{duration:2400});return 2400},
+jump(){const h=up()*.42;run(boy,[{transform:'none'},{transform:'scale(1.14,.84)',offset:.14},{transform:`translateY(${-h}px) scale(.92,1.1)`,offset:.4},{transform:`translateY(${-h*1.08}px)`,offset:.5},{transform:'translateY(0) scale(1.16,.82)',offset:.72},{transform:`translateY(${-h*.25}px)`,offset:.85},{transform:'none'}],{duration:1150,easing:'ease-in-out'});return 1150},
+tornado(){const d=box(),s=svg('svg',{viewBox:'0 0 100 160',class:'swirl',preserveAspectRatio:'none'},d);
+[[150,13],[126,19],[101,26],[76,32],[51,39],[27,46]].forEach(([y,r],n)=>{const c=svg('ellipse',{cx:50,cy:y,rx:r,ry:r*.2+2,pathLength:100,'stroke-dasharray':'55 45'},s);run(c,[{strokeDashoffset:n*17},{strokeDashoffset:n*17-500}],{duration:1800,easing:'linear'})});
+run(s,[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}],{duration:1800});
+run(pic,[{transform:'perspective(500px) rotateY(0deg)'},{transform:'perspective(500px) rotateY(2160deg)'}],{duration:1600,delay:100,easing:'cubic-bezier(.45,.05,.55,.95)'});
+run(boy,[{transform:'none'},{transform:'translateY(-14px)',offset:.3},{transform:'translateY(-14px) rotate(4deg)',offset:.6},{transform:'translateY(-8px) rotate(-4deg)',offset:.8},{transform:'none'}],{duration:1800});return 1800},
+birds(){const d=box(),w=pic.offsetWidth,h=up(),T=1500;
+for(let n=0;n<3;n++){const s=svg('svg',{viewBox:'0 0 32 24',class:'bird'},d);
+svg('path',{d:'M6 14c0-5 5-8 10-7 3 .5 5 2 6 4l6 1-6 3c-2 4-6 6-10 5-4-.7-6-3-6-6z',class:'b'},s);svg('path',{d:'M8 13 1 9l2 8z',class:'t'},s);
+const wing=svg('path',{d:'M11 13c1-6 5-10 9-10-1 5-3 9-7 11z',class:'w'},s);svg('circle',{cx:21,cy:10.5,r:1.3,class:'e'},s);
+run(wing,[{transform:'scaleY(1)'},{transform:'scaleY(-.5)'},{transform:'scaleY(1)'}],{duration:220,iterations:20});
+const f=[];for(let k=0;k<=24;k++){const q=k/24*2*Math.PI+n*2*Math.PI/3,x=Math.cos(q)*w*.5,y=Math.sin(q)*h*.09,near=(Math.sin(q)+1)/2,dir=Math.sin(q)>0?-1:1;
+f.push({transform:`translate(${x}px,${y}px) scale(${dir*(.72+near*.4)},${.72+near*.4})`})}
+run(s,f,{duration:T,iterations:3});run(s,[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.9},{opacity:0}],{duration:T*3})}
+run(pic,[0,-5,5,-5,5,0].map(r=>({transform:`rotate(${r}deg)`})),{duration:T*3,easing:'ease-in-out'});return T*3},
+flip(){const h=up()*.45;run(boy,[{transform:'none'},{transform:'scale(1.12,.86)',offset:.15},{transform:`translateY(${-h*.7}px)`,offset:.3},{transform:`translateY(${-h*.7}px)`,offset:.72},{transform:'translateY(0) scale(1.12,.86)',offset:.86},{transform:'none'}],{duration:1300,easing:'ease-in-out'});
+run(pic,[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:760,delay:240,easing:'ease-in-out',composite:'replace'});return 1300}};
+const rest=()=>{clearTimeout(timer);stop();show('welcome',step%2);if(still)return;timer=setTimeout(perform,step++?4200:1500)};
+const perform=()=>{if(document.hidden||!pic.offsetHeight)return void(timer=setTimeout(perform,2000));const name=TRICKS[turn++%TRICKS.length];show(name==='jump'||name==='flip'?'happy':'welcome',1);
+timer=setTimeout(()=>{boy.dataset.trick=name;const ms=trick[name]();timer=setTimeout(rest,ms+60)},220)};
+const act=(n,m,ms)=>{clearTimeout(timer);stop();show(n,m);if(ms)timer=setTimeout(()=>{step=1;rest()},ms)};
 const dg=el('dialog','bot'),head=el('header'),x=el('button','x',close),log=el('div','log'),nav=el('nav'),form=el('form'),inp=el('input'),go=el('button','go',send);
 dg.setAttribute('aria-label',title);x.type='button';const who=el('div','who');who.append(el('b','',title),mood);head.append(who,x);log.setAttribute('aria-live','polite');
 const a1=el('a','',order);a1.href=lang==='ar'?'/order':'/lang/order-'+lang;const a2=el('a','',wa);a2.href='https://wa.me/967770976559';a2.target='_blank';a2.rel='noopener';nav.append(a1,a2);
@@ -40,6 +70,6 @@ form.onsubmit=e=>{e.preventDefault();ask(inp.value)};// he jumps from where he w
 const hop=from=>{const to=pic.getBoundingClientRect();if(still||!from?.height||!to.height)return;const dx=from.left+from.width/2-to.left-to.width/2,dy=from.bottom-to.bottom,k=from.height/to.height;
 pic.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`},{transform:`translate(${dx/2}px,${dy/2-36}px) scale(${(1+k)/2})`,offset:.55},{transform:'none'}],{duration:620,easing:'cubic-bezier(.35,.6,.3,1)'})};
 let left;const leaving=()=>{left=pic.getBoundingClientRect()},shut=()=>{leaving();dg.close()};
-dg.addEventListener('cancel',leaving);dg.addEventListener('close',()=>{slot.append(boy);hop(left);left=null});
+dg.addEventListener('cancel',leaving);dg.addEventListener('close',()=>{stop();slot.append(boy);hop(left);left=null;if(!busy){clearTimeout(timer);step=1;rest()}});
 b.onclick=()=>{if(dg.open)return;if(!busy)act('welcome',1,3000);const from=pic.getBoundingClientRect();dg.showModal();inp.blur();dg.append(boy);hop(from)};x.onclick=shut;dg.onclick=e=>{if(e.target===dg)shut()};
 }).catch(()=>{});})();

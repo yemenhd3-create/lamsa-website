@@ -123,3 +123,13 @@ dialog.bot{overflow:visible}
 @keyframes bud-host{0%,100%{rotate:0deg;translate:-50% 0}10%{rotate:-4deg}18%{rotate:4deg}26%{rotate:-3deg}34%{rotate:0deg}50%{translate:-50% -4px}66%{translate:-50% 0;scale:1 1}72%{scale:1.04 .95}80%{translate:-50% -14px;scale:.97 1.04}88%{translate:-50% 0;scale:1.03 .97}94%{scale:1 1}}
 .bot .who{margin-inline-start:0!important}
 .bot.kb .stand{display:none}
+
+/* tricks: the trick layers sit exactly over the drawing */
+.stand .fx{position:absolute;left:50%;bottom:0;translate:-50% 0;pointer-events:none;transform-origin:50% 100%}
+.stand .fx img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.stand .fx .hand{transform-origin:24% 38.5%}
+.stand .fx .swirl{position:absolute;left:-15%;top:0;width:130%;height:100%;overflow:visible;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round}
+.stand .fx .swirl ellipse{vector-effect:non-scaling-stroke}
+.stand .fx .bird{position:absolute;left:calc(50% - 11px);top:-8px;width:22px;height:17px;overflow:visible}
+.bird .b{fill:#3d9bd6}.bird .w{fill:#1f6fa8;transform-origin:12px 13px}.bird .t{fill:#1f6fa8}.bird .e{fill:#10222f}
+.stand[data-trick] .buddy{animation:none!important}

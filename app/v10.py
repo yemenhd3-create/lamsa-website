@@ -3,7 +3,7 @@ import re, json, html as H, hashlib, glob, os, urllib.parse
 exec(open('app/v10_text.py',encoding='utf-8').read())
 LANGS=['ar','en','zh','tr','es']
 SLUGS=['video','voice','design','plan','audience','daily','web']
-ROOT=os.environ.get('BASE','https://lamsa-yem.pages.dev')
+ROOT=os.environ.get('BASE','https://lamsa-ads.pages.dev')
 
 def ic(n,cls=''):
     return f'<svg class="i10 {cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{ICONS[n]}</svg>'
@@ -56,7 +56,7 @@ def service_main(lang,slug):
       f'{T(lang,s["others"],tag="h3",cls="sgh")}{grid(lang,slug)}</section>\n')
 
 SOCIAL=[('whatsapp','WhatsApp','https://wa.me/967770976559'),('facebook','Facebook','https://www.facebook.com/61552070271795'),
-        ('instagram','Instagram',''),('x','X',''),('tiktok','TikTok',''),('youtube','YouTube','https://www.youtube.com/@lamsa-agency'),('email','Email','')]
+        ('instagram','Instagram',''),('x','X',''),('tiktok','TikTok',''),('youtube','YouTube','https://www.youtube.com/channel/UCCo4e9QV91vd6UV74Gv-HIg'),('email','Email','')]
 def footer(h,lang):
     m=re.search(r'<footer class="foot2">.*?</footer>',h,re.S)
     if not m: return h

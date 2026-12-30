@@ -59,7 +59,7 @@ def footer(h,lang):
     srv=''.join(f'<li>{H.escape(x)}</li>' for x in o['S'][:6])
     pills=(f'<a class="pill2 wa-link" href="{wa[1] if wa else "https://wa.me/967770976559"}" target="_blank" rel="noopener">{wa[2] if wa else ""}<bdi dir="ltr">+967 770 976 559</bdi></a>'
       '<a class="pill2" href="https://www.facebook.com/61552070271795" target="_blank" rel="noopener">Facebook</a>'
-      '<a class="pill2" href="https://www.youtube.com/@lamsa-agency" target="_blank" rel="noopener">YouTube</a>')
+      '<a class="pill2" href="https://www.youtube.com/channel/UCCo4e9QV91vd6UV74Gv-HIg" target="_blank" rel="noopener">YouTube</a>')
     new=(f'<footer class="foot2"><div class="fwrap"><div class="fbrand">{logo}{desc}</div>'
       f'<div class="fcard"><h4>{t["ct"]}</h4><div class="pills">{pills}</div>'+(f'<p class="where">{where[1]}</p>' if where else '')+'</div>'
       f'<div class="fcol"><h4>{t["sec"]}</h4>{nav}</div><div class="fcol"><h4>{t["srv"]}</h4><ul>{srv}</ul></div></div>'

@@ -71,7 +71,6 @@ def voices(h,lang):
 
 def run(out):
     for f in ('w-ai-male.mp3','w-ai-female.mp3'): shutil.copy('src/media/'+f,out+'/media/'+f)
-    for f in glob.glob(out+'/media/w-voice-*'): os.remove(f)
     for page in glob.glob(out+'/*.html')+glob.glob(out+'/lang/*.html'):
         if page.endswith('admin.html'): continue
         rel=page[len(out)+1:-5]; h=open(page).read(); lang=re.search(r'<html lang="(\w+)"',h)[1]

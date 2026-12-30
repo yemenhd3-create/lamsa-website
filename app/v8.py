@@ -103,7 +103,7 @@ def run(out):
     h=h.replace(a,'ولا ملفات تعريف ارتباط للزوار، إلا ملف تسجيل الدخول إن أنشأت حساباً.')
     h,n=re.subn(r'(<p[^>]*>نموذج «اطلب خدمة»)',r'<p>إذا أنشأت حساباً نحفظ اسمك ورقمك وكلمة سرك بصيغة مشفّرة وطلباتك. تستطيع حذف الحساب من صفحة «حسابي».</p>\1',h,count=1); assert n==1
     open(p,'w').write(h)
-    site=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+    site=os.environ.get('BASE','https://lamsa-yem.pages.dev')
     make(out,'plans',PLANS,'الباقات وطرق الدفع | لمسة','تعرف التكلفة قبل أي التزام. لا يوجد دفع إلكتروني داخل الموقع.',site)
     make(out,'account',ACCOUNT,'حسابي | لمسة','أنشئ حساباً لتتابع طلباتك من هنا.',site)
     # the plans link stays hidden until the manager adds a visible plan or payment method
@@ -156,7 +156,7 @@ def run(out):
 
 def portfolio(out,missing):
     P=json.load(open('app/portfolio.json',encoding='utf-8'))
-    site=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+    site=os.environ.get('BASE','https://lamsa-yem.pages.dev')
     en=open(out+'/portfolio/index.html').read()
     for lang,d in P.items():
         h=en

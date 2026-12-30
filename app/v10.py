@@ -3,7 +3,7 @@ import re, json, html as H, hashlib, glob, os, urllib.parse
 exec(open('app/v10_text.py',encoding='utf-8').read())
 LANGS=['ar','en','zh','tr','es']
 SLUGS=['video','voice','design','plan','audience','daily','web']
-ROOT=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+ROOT=os.environ.get('BASE','https://lamsa-yem.pages.dev')
 
 def ic(n,cls=''):
     return f'<svg class="i10 {cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{ICONS[n]}</svg>'

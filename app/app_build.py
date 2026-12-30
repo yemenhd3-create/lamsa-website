@@ -51,7 +51,7 @@ def page(base,lang,name,title,main,extra_js=''):
     h=h.replace(' aria-current=page','')
     h=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:(title|url|description)"[^>]*>\n?|<meta name="description"[^>]*>\n?','',h,flags=re.S)
     first=re.search(r'<h2[^>]*>(.*?)</h2>',main,re.S); about=re.search(r'</h2><p>(.*?)</p>',main,re.S)
-    desc=H.escape(re.sub(r'<[^>]+>','',about[1] if about else first[1]),quote=True); site=os.environ.get('BASE','https://lamsa-agency.pages.dev')
+    desc=H.escape(re.sub(r'<[^>]+>','',about[1] if about else first[1]),quote=True); site=os.environ.get('BASE','https://lamsa-yem.pages.dev')
     url=f"{site}/{name.split('/',1)[1][:-5]}"; t=H.escape(title,quote=True)
     h=h.replace('</title>',f'</title>\n<meta name="description" content="{desc}">\n<link rel="canonical" href="{url}">\n<meta property="og:title" content="{t}">\n<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{url}">',1)
     if extra_js: h=h.replace('</body>',extra_js+'\n</body>')

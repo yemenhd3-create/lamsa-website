@@ -85,3 +85,23 @@ card(192,192,.86,out+'/icon-192.png'); card(512,512,.8,out+'/icon-512.png')
 json.dump({"name":"لمسة","short_name":"لمسة","start_url":"/","display":"standalone","background_color":"#f5efe6","theme_color":"#f5efe6","dir":"rtl","lang":"ar","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]},open(out+'/site.webmanifest','w'),ensure_ascii=False)
 
 import sys; sys.path.insert(0,'app'); import app_build; app_build.run(out)
+
+# a real "page not found" page: today's header, footer and dock around a short message
+h=open(out+'/about.html').read()
+body=('<section class="nf"><p class="kick">404</p><h1>الصفحة غير موجودة</h1>'
+      '<p>الرابط الذي فتحته غير موجود أو تغيّر.</p><p dir="ltr" lang="en">Page not found.</p>'
+      '<div class="row"><a class="btn" href="/">الرئيسية</a><a class="btn line" href="/work.html">أعمالنا</a></div></section>')
+h,n=re.subn(r'(<main>).*(</main>)',lambda m:m[1]+body+m[2],h,count=1,flags=re.S) if '<section class="vision"' in h else (h,0)
+assert n==1
+about=open(out+'/about.html').read()
+head=about[about.index('<main>')+6:about.index('<section')]
+foot=about[about.index('</main>'):]
+if '<footer' in about[about.index('<main>'):about.index('</main>')]:
+    foot=about[about.index('<footer'):]; foot='</main>'+foot if '</main>' not in foot else foot
+top=about[:about.index('<main>')+6]
+h=top+head+body+foot
+h=h.replace('<head>','<head>\n<base href="/">\n<meta name="robots" content="noindex">',1)
+h=re.sub(r'<title[^>]*>.*?</title>','<title>الصفحة غير موجودة | لمسة</title>',h,count=1)
+h=re.sub(r'<link rel="canonical"[^>]*>\n?','',h)
+h=h.replace('<a href="/about.html" hreflang="ar"','<a href="/" hreflang="ar"').replace(' aria-current=page','').replace('/lang/about-','/lang/').replace('lang/about-','lang/')
+open(out+'/404.html','w').write(h)

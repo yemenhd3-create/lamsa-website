@@ -105,3 +105,5 @@ h=re.sub(r'<title[^>]*>.*?</title>','<title>الصفحة غير موجودة | �
 h=re.sub(r'<link rel="canonical"[^>]*>\n?','',h)
 h=h.replace('<a href="/about.html" hreflang="ar"','<a href="/" hreflang="ar"').replace(' aria-current=page','').replace('/lang/about-','/lang/').replace('lang/about-','lang/')
 open(out+'/404.html','w').write(h)
+
+import v10; v10.run(out)

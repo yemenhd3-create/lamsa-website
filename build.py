@@ -107,3 +107,4 @@ h=h.replace('<a href="/about.html" hreflang="ar"','<a href="/" hreflang="ar"').r
 open(out+'/404.html','w').write(h)
 
 import v10; v10.run(out)
+import v11; v11.run(out)

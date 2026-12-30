@@ -60,6 +60,16 @@ html[dir=rtl] .cycle svg{transform:scaleX(-1)}
 .cycle li span{display:block;white-space:nowrap;background:var(--bg);border:1.5px solid var(--acc);border-radius:999px;padding:4px 13px;font-size:14px;font-weight:700;color:var(--ink)}
 .cycle li:first-child span{background:var(--acc);color:var(--on)}
 .cycle .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--head-font);font-size:30px;font-weight:800;color:var(--acc)}
+.cycle .flow{transform-origin:50px 50px}
+/* arrows travel the ring and the stage they leave lights up: one full turn every 10s; still for reduced motion */
+@media(prefers-reduced-motion:no-preference){
+.cycle .flow{animation:cyc-turn 10s linear infinite}
+.cycle li:first-child span{background:var(--bg);color:var(--ink)}
+.cycle li span{animation:cyc-lit 10s ease-in-out infinite}
+.cycle li:nth-child(2) span{animation-delay:2s}.cycle li:nth-child(3) span{animation-delay:4s}.cycle li:nth-child(4) span{animation-delay:6s}.cycle li:nth-child(5) span{animation-delay:8s}
+.cycle.idle *{animation-play-state:paused}}
+@keyframes cyc-turn{to{transform:rotate(360deg)}}
+@keyframes cyc-lit{0%,18%{background:var(--acc);color:var(--on);transform:scale(1.12)}24%,96%{background:var(--bg);color:var(--ink);transform:scale(1)}100%{background:var(--acc);color:var(--on);transform:scale(1.12)}}
 .agency-home .stage{margin-top:0;max-width:220px;padding:0}
 .agency-home .phone.slides{width:132px;border-width:4px;border-radius:20px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .agency-home .stage .float{display:none}

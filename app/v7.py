@@ -29,9 +29,9 @@ def cycle(lang):
     names=[x[0] for x in STORY[lang]['steps']]; rtl=lang=='ar'
     def at(deg,r):
         x=r*math.cos(math.radians(deg)); return round(50-x if rtl else 50+x,2),round(50+r*math.sin(math.radians(deg)),2)
-    arrows=''.join(f'<path d="M-2.4 -2.6L2 0L-2.4 2.6" transform="translate({round(50+36*math.cos(math.radians(a)),2)} {round(50+36*math.sin(math.radians(a)),2)}) rotate({a+90})"/>' for a in (-54,18,90,162,234))
+    arrows=''.join(f'<path d="M-2.4 -2.6L2 0L-2.4 2.6" transform="translate({round(50+36*math.cos(math.radians(a)),2)} {round(50+36*math.sin(math.radians(a)),2)}) rotate({a+90})"/>' for a in range(-54,306,36))
     nodes=''.join(f'<li style="left:{at(-90+72*i,36)[0]}%;top:{at(-90+72*i,36)[1]}%"><span>{H.escape(n)}</span></li>' for i,n in enumerate(names))
-    return (f'<div class="cycle"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36"/>{arrows}</svg>'
+    return (f'<div class="cycle"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36"/><g class="flow">{arrows}</g></svg>'
             f'<span class="core">{"لمسة" if rtl else "Lamsa"}</span><ol>{nodes}</ol></div>')
 def contact(lang):
     o=ORDER[lang];t=L[lang]

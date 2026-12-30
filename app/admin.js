@@ -11,7 +11,7 @@ async function boot(){const s=await api('admin/state');setup=!s.setup;$('#auth')
 $('#auth').onsubmit=async e=>{e.preventDefault();say('');const p=$('#pw').value;if(setup&&p!==$('#pw2').value)return say('الكلمتان غير متطابقتين.');
  await api(setup?'admin/setup':'admin/login','POST',{password:p});e.target.reset();boot()};
 $('#logout').onclick=async()=>{await api('admin/logout','POST',{});say('');$('#orders').textContent='';boot()};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','texts','plans','cust','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works')loadWorks();if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems();if(b.dataset.t==='cust')loadCust()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','texts','plans','cust','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works'){loadWorks();loadAudio()}if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems();if(b.dataset.t==='cust')loadCust()});
 async function loadOrders(){orders=(await api('admin/orders')).orders;draw()}
 const wa=p=>{let d=p.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===9&&d[0]==='7')d='967'+d;return 'https://wa.me/'+d};
 function draw(){const f=$('#filter').value,st=$('#stats');st.textContent='';
@@ -46,6 +46,24 @@ async function loadWorks(){const pub=await api('public');const html=await(await 
  for(const w of pub.works)box.append(card(w.vid,w.name,w.label,true));
  doc.querySelectorAll('.real>a').forEach(a=>{const u=new URL(a.href);const vid=u.searchParams.get('v')||u.pathname.split('/').pop();box.append(card(vid,a.querySelector('b').textContent,a.querySelector('small').textContent,false))})}
 $('#addWork').onsubmit=async e=>{e.preventDefault();await api('admin/works','POST',Object.fromEntries(new FormData(e.target)));e.target.reset();say('أضيف العمل.');loadWorks()};
+const auMsg=t=>{$('#auMsg').textContent=t||''};
+const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',opus:'audio/ogg',aac:'audio/aac'};
+const audioData=f=>new Promise((ok,no)=>{const t=MIME[f.name.split('.').pop().toLowerCase()]||(f.type.startsWith('audio/')?f.type:'');
+ if(!t){auMsg('هذا ليس ملفاً صوتياً.');return no()}if(f.size>1024*1024){auMsg('الملف أكبر من 1 ميجابايت. قصّره أو اضغطه.');return no()}
+ const r=new FileReader();r.onload=()=>ok('data:'+t+';base64,'+String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+const putAudio=async(method,body,done)=>{auMsg('جارٍ الحفظ…');try{await api('admin/audio',method,body);await loadAudio();auMsg(done)}catch{auMsg('تعذر الحفظ. جرّب مرة أخرى.')}};
+async function loadAudio(){const d=await api('admin/audio');
+ $('#audioList').replaceChildren(...d.audios.map(a=>{const name=el('input',{value:a.title,maxlength:'60','aria-label':'اسم الصوت'});
+  const file=el('input',{type:'file',accept:'audio/*,.mp3,.m4a,.wav,.ogg',hidden:''});file.onchange=async()=>{if(file.files[0])putAudio('PATCH',{id:a.id,data:await audioData(file.files[0])},'تغير الملف.')};
+  const ai=el('input',{type:'checkbox'});ai.checked=!!a.ai;ai.onchange=()=>putAudio('PATCH',{id:a.id,ai:ai.checked},'تم الحفظ.');
+  const btn=(t,f,c='mini')=>el('button',{type:'button',class:c,onclick:f},t);
+  return el('article',{class:'order'},el('h3',{},a.title+(a.hidden?' (مخفي)':'')),
+   el('audio',{controls:'',preload:'none',src:a.src||'/api/audio/'+a.id+'?v='+a.v}),
+   el('label',{},'الاسم',name),el('label',{class:'chk'},ai,' مولّد بالذكاء الاصطناعي'),
+   el('div',{class:'row'},btn('حفظ الاسم',()=>putAudio('PATCH',{id:a.id,title:name.value.trim()},'تم حفظ الاسم.')),btn('تغيير الملف',()=>file.click()),
+    btn(a.hidden?'إظهار':'إخفاء',()=>putAudio('PATCH',{id:a.id,hidden:!a.hidden},a.hidden?'ظهر في الموقع.':'أُخفي من الموقع.')),
+    btn('حذف',()=>{if(confirm('حذف «'+a.title+'» نهائياً؟'))putAudio('DELETE',{id:a.id},'حُذف.')},'mini danger')),file)}))}
+$('#addAudio').onsubmit=async e=>{e.preventDefault();const f=e.target;const data=await audioData(f.file.files[0]);await putAudio('POST',{title:f.elements.title.value.trim(),data,ai:f.ai.checked},'أضيف الصوت.');f.reset()};
 const key8=k=>Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const canPush=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
 async function pushState(){if(!canPush()){$('#pushState').textContent='هذا المتصفح لا يدعم الإشعارات. افتح اللوحة في Chrome.';$('#pushOn').hidden=$('#pushTest').hidden=true;return}

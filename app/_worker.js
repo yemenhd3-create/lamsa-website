@@ -1,6 +1,7 @@
 // Lamsa: static site + orders + manager panel. Cloudflare Pages advanced mode, D1 binding "DB".
 const J=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...h}});
 const SCHEMA=[
+`CREATE TABLE IF NOT EXISTS audios(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,data TEXT,ai INTEGER DEFAULT 0,hidden INTEGER DEFAULT 0,v INTEGER DEFAULT 0)`,
 `CREATE TABLE IF NOT EXISTS banners(id INTEGER PRIMARY KEY AUTOINCREMENT,data TEXT,link TEXT)`,
 `CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,name TEXT,phone TEXT,business TEXT,service TEXT,details TEXT,status TEXT DEFAULT 'new',note TEXT DEFAULT '',price REAL DEFAULT 0,paid REAL DEFAULT 0,currency TEXT DEFAULT 'YER',ip TEXT)`,
 `CREATE TABLE IF NOT EXISTS works(id INTEGER PRIMARY KEY AUTOINCREMENT,vid TEXT UNIQUE,short INTEGER,name TEXT,label TEXT,cat TEXT,created INTEGER)`,
@@ -14,9 +15,27 @@ const SCHEMA=[
 `CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,data TEXT)`,
 `CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,name TEXT,phone TEXT UNIQUE,pass TEXT)`,
 `CREATE TABLE IF NOT EXISTS csessions(h TEXT PRIMARY KEY,cid INTEGER,expires INTEGER)`];
+const VOICES=[['صوت مروان','/media/w-lamsa-ad.mp3',0],['صوت رجل','/media/w-ai-male.mp3',1],['صوت امرأة','/media/w-ai-female.mp3',1]];
+const AUDIO=/^data:(audio\/[\w.+-]{1,30});base64,([A-Za-z0-9+\/]+={0,2})$/;
+async function audio(db,req,id){
+  const r=await db.prepare('SELECT data,hidden FROM audios WHERE id=?').bind(id).first();
+  const x=r&&(!r.hidden||await session(db,req))&&AUDIO.exec(r.data);if(!x)return J({error:'not found'},404);
+  const s=atob(x[2]),n=s.length,b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=s.charCodeAt(i);
+  const h={'content-type':x[1],'accept-ranges':'bytes','cache-control':'private, max-age=600','x-content-type-options':'nosniff'};
+  // phones (iPhone most of all) ask for audio in pieces
+  const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range')||'');
+  if(m&&(m[1]||m[2])){const a=m[1]?Number(m[1]):Math.max(0,n-Number(m[2])),z=m[1]&&m[2]?Math.min(Number(m[2]),n-1):n-1;
+    if(a>=n||a>z)return new Response(null,{status:416,headers:{'content-range':'bytes */'+n}});
+    return new Response(b.subarray(a,z+1),{status:206,headers:{...h,'content-range':`bytes ${a}-${z}/${n}`,'content-length':String(z-a+1)}});}
+  return new Response(b,{headers:{...h,'content-length':String(n)}});
+}
+const audioList=async(db,all)=>(await db.prepare("SELECT id,title,ai,hidden,v,CASE WHEN data LIKE '/%' THEN data END src FROM audios"+(all?'':' WHERE hidden=0')+' ORDER BY ai,id').all()).results;
 let ready=false;
 async function init(db){if(ready)return;await db.batch(SCHEMA.map(x=>db.prepare(x)));
   try{await db.prepare('ALTER TABLE orders ADD COLUMN customer_id INTEGER').run()}catch(e){if(!/duplicate column/i.test(e.message))throw e}
+  // the built-in voices are listed once, then they belong to the manager like any upload (rename, replace, hide, delete)
+  const seed=db.prepare("INSERT INTO audios(title,data,ai) SELECT ?,?,? WHERE NOT EXISTS(SELECT 1 FROM settings WHERE k='audio_seeded')");
+  await db.batch([...VOICES.map(v=>seed.bind(...v)),db.prepare("INSERT OR IGNORE INTO settings(k,v) VALUES('audio_seeded','1')")]);
   ready=true;}
 const enc=new TextEncoder();
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -215,7 +234,8 @@ async function api(req,env,path,ctx){
   if(m!=='GET'){
     const o=req.headers.get('origin');if(o!==new URL(req.url).origin)return J({error:'origin'},403);
     // banner pictures are the one big upload, and only for the signed-in manager
-    const max=path==='admin/banners'&&m==='POST'&&await session(db,req)?700000:8000;
+    const big={'admin/banners':700000,'admin/audio':1500000}[path];
+    const max=big&&(m==='POST'||m==='PATCH')&&await session(db,req)?big:8000;
     if(Number(req.headers.get('content-length')||0)>max)return J({error:'large'},413);
     const raw=await req.text();if(enc.encode(raw).length>max)return J({error:'large'},413);
     try{body=JSON.parse(raw)}catch{return J({error:'json'},400)}
@@ -227,13 +247,14 @@ async function api(req,env,path,ctx){
     const hidden=(await db.prepare('SELECT vid FROM hidden').all()).results.map(r=>r.vid);
     const ui=Object.fromEntries((await db.prepare("SELECT k,v FROM texts WHERE k LIKE 'u.%'").all()).results.map(x=>[x.k,x.v]));
     return J({ui,works,hidden,notice:(await get(db,'notice'))||'',assistant:(await get(db,'assistant'))!=='off',theme:await theme(db),
-      banners:(await db.prepare('SELECT id,link FROM banners ORDER BY id').all()).results,social:await socialOf(db)});
+      banners:(await db.prepare('SELECT id,link FROM banners ORDER BY id').all()).results,social:await socialOf(db),audios:await audioList(db)});
   }
   if(path.startsWith('banner/')&&m==='GET'){
     const r=await db.prepare('SELECT data FROM banners WHERE id=?').bind(Number(path.slice(7))||0).first();
     const x=r&&BANNER.exec(r.data);if(!x)return J({error:'not found'},404);
     return new Response(Uint8Array.from(atob(x[2]),c=>c.charCodeAt(0)),{headers:{'content-type':x[1],'cache-control':'public, max-age=31536000, immutable','x-content-type-options':'nosniff'}});
   }
+  if(path.startsWith('audio/')&&m==='GET')return audio(db,req,Number(path.slice(6))||0);
   if(path==='orders'&&m==='POST'){
     if(body.website)return J({ok:true});
     const name=clean(body.name,80),phone=clean(body.phone,30),business=clean(body.business,120),service=clean(body.service,60),details=clean(body.details,1500);
@@ -345,6 +366,21 @@ async function api(req,env,path,ctx){
       if((await db.prepare('SELECT COUNT(*) n FROM banners').first()).n>=6)return J({error:'large'},413);
       await db.prepare('INSERT INTO banners(data,link) VALUES(?,?)').bind(data,link).run();return J({ok:true});}
     if(m==='DELETE'){await db.prepare('DELETE FROM banners WHERE id=?').bind(Number(body.id)).run();return J({ok:true});}
+  }
+  if(path==='admin/audio'){
+    if(m==='GET')return J({audios:await audioList(db,true)});
+    const id=Number(body.id),title=clean(body.title,60),data=String(body.data||'');
+    if(data&&!AUDIO.test(data))return J({error:'fields'},400);
+    if(data.length>1400000)return J({error:'large'},413);
+    if(m==='POST'){if(!title||!data)return J({error:'fields'},400);
+      if((await db.prepare('SELECT COUNT(*) n FROM audios').first()).n>=8)return J({error:'large'},413);
+      await db.prepare('INSERT INTO audios(title,data,ai,v) VALUES(?,?,?,?)').bind(title,data,body.ai?1:0,Date.now()).run();return J({ok:true});}
+    if(m==='PATCH'){
+      if(title)await db.prepare('UPDATE audios SET title=? WHERE id=?').bind(title,id).run();
+      if(data)await db.prepare('UPDATE audios SET data=?,v=? WHERE id=?').bind(data,Date.now(),id).run();
+      for(const k of['ai','hidden'])if(typeof body[k]==='boolean')await db.prepare(`UPDATE audios SET ${k}=? WHERE id=?`).bind(body[k]?1:0,id).run();
+      return J({ok:true});}
+    if(m==='DELETE'){await db.prepare('DELETE FROM audios WHERE id=?').bind(id).run();return J({ok:true});}
   }
   if(path==='admin/social'){
     if(m==='GET')return J({social:await socialOf(db)});

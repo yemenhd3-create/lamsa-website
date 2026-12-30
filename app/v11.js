@@ -20,6 +20,16 @@ document.querySelectorAll('select[data-pick]').forEach(sel=>{
 // a link to something inside a closed section opens it first
 const openFor=()=>{const t=location.hash.length>1&&document.getElementById(location.hash.slice(1));const d=t&&t.closest('details.fold');if(d){d.open=true;t.scrollIntoView()}};
 addEventListener('hashchange',openFor);openFor();
+// voices come from the control panel
+const vb=document.querySelector('.voices');
+if(vb)fetch('/api/public').then(r=>r.json()).then(d=>{if(!d.audios||!d.audios.length)return;const own=JSON.parse(vb.dataset.own),seed={'w-lamsa-ad.mp3':'صوت مروان','w-ai-male.mp3':'صوت رجل','w-ai-female.mp3':'صوت امرأة'};
+  for(const a of d.audios){const f=(a.src||'').split('/').pop(),mine=/^صوت مروان( [١٢])?$/.exec(a.title),name=mine?own['w-lamsa-ad.mp3']+(mine[1]||''):a.title===seed[f]?own[f]:a.title;
+    const p=document.createElement('p'),b=document.createElement('b'),au=document.createElement('audio');b.textContent=name;b.dir='auto';p.append(b);
+    if(a.ai){const s=document.createElement('small');s.textContent=' · '+vb.dataset.ai;p.append(s)}
+    au.controls=true;au.preload='none';au.setAttribute('controlslist','nodownload');au.setAttribute('aria-label',name);
+    // relative to the page, like the other media
+    au.src=a.src||'/api/audio/'+a.id+'?v='+a.v;au.addEventListener('play',()=>document.querySelectorAll('audio').forEach(x=>x!==au&&x.pause()));vb.append(p,au)}
+  vb.closest('section').hidden=false;if(location.hash==='#audio')vb.scrollIntoView()}).catch(()=>{});
 // icons move only while they are on screen
 if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('m3on',e.isIntersecting)));document.querySelectorAll('.m3').forEach(i=>io.observe(i))}
 })();

@@ -42,10 +42,10 @@ return s}
 const ACTS={
 // the signature act: wind-up, leap to centre stage, spin, frozen moment upside down, dive, hero landing
 superflip:{poses:['crouch','leap','arch','tuck','split','open','land','victory'],ms:5200,draw(s,t,dt){
-const{H,x:x0,g,W,Ht}=s,c=s.c,air=Math.min(H*1.3,g-H*1.6),cx=x0+(W/2-x0)*.92;
+const{H,x:x0,g,W,Ht}=s,c=s.c,air=Math.min(H*.75,g-H*1.6),cx=x0+(W/2-x0)*.92;
 const T0=950,T1=4050; // take-off and touch-down
 const x=kf(t,[[T0,x0],[2000,cx,'qout'],[2900,cx+(x0-cx)*.04],[T1,x0,'qin']]);
-const lift=kf(t,[[T0,0],[1950,air,'qout'],[2950,air+H*.14,'sine'],[T1,0,'in']]);
+const lift=kf(t,[[T0,0],[1950,air,'qout'],[2950,air+H*.08,'sine'],[T1,0,'in']]);
 const y=g-H*.5-lift,z=kf(t,[[T0,1],[2050,1.16,'out'],[2950,1.22,'sine'],[T1,1,'in']]);
 const th=kf(t,[[T0,0],[1180,-30,'qin'],[1350,-95,'lin'],[2000,-505,'out'],[2900,-578,'lin'],[3650,-690,'in'],[3900,-720,'out']]);
 s.dim(x,y,kf(t,[[300,0],[900,.22],[1900,.55],[2900,.6],[3600,0]]));

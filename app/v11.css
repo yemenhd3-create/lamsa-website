@@ -29,3 +29,6 @@ html[data-theme=cream] .pkb{background:#FFFDF9;border-color:#CDB992}
 .pkl[hidden]{display:none}
 .pkl button{min-height:46px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5;cursor:pointer;touch-action:manipulation}
 .pkl button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.voices{padding:0 10px 10px}.voices p{margin:12px 0 4px}.voices small{color:var(--muted);font-weight:400}.voices audio{display:block;width:100%}
+/* a banner picture is shown whole, never cut: the frame takes the headline's height on phones */
+.bnr-slide img{object-fit:contain}a.bnr-slide{display:flex}

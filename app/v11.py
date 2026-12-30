@@ -57,12 +57,25 @@ def samples(out,lang):
         figs.append(f.replace(' muted loop playsinline autoplay',' controls playsinline').replace('preload="metadata"','preload="none"'))
     return '<div class="svid">'+''.join(figs)+'</div>'
 
+AI={'ar':'مولّد بالذكاء الاصطناعي','en':'AI-generated','zh':'AI 生成','tr':'Yapay zekâ üretimi','es':'Generada con IA'}
+NAMES={'en':['Marwan’s voice','Male voice','Female voice'],'zh':['Marwan 的声音','男声','女声'],'tr':['Marwan’ın sesi','Erkek sesi','Kadın sesi'],'es':['La voz de Marwan','Voz masculina','Voz femenina']}
+def voices(h,lang):
+    """the voice section is filled from the control panel; the old fixed players are dropped"""
+    names=NAMES.get(lang,['صوت مروان','صوت رجل','صوت امرأة'])
+    own=H.escape(json.dumps(dict(zip(['w-lamsa-ad.mp3','w-ai-male.mp3','w-ai-female.mp3'],names)),ensure_ascii=False))
+    h,n=re.subn(r'(<figure class="aud" id="audio">.*?</summary>).*?(</details></figure>)',lambda m:m[1]+f'<div class="voices" data-own="{own}" data-ai="{AI[lang]}"></div>'+m[2],h,flags=re.S); assert n==1,lang
+    i=h.rfind('<section',0,h.index('class="voices"')); j=h.index('>',i)
+    return h[:j]+' hidden'+h[j:]
+
 def run(out):
+    for f in ('w-ai-male.mp3','w-ai-female.mp3'): shutil.copy('src/media/'+f,out+'/media/'+f)
+    for f in glob.glob(out+'/media/w-voice-*'): os.remove(f)
     for page in glob.glob(out+'/*.html')+glob.glob(out+'/lang/*.html'):
         if page.endswith('admin.html'): continue
         rel=page[len(out)+1:-5]; h=open(page).read(); lang=re.search(r'<html lang="(\w+)"',h)[1]
         if rel=='index' or re.fullmatch(r'lang/(en|zh|tr|es)',rel): h=folds(h,lang)
         h=art(h)
+        if rel=='work' or re.fullmatch(r'lang/work-(en|zh|tr|es)',rel): h=voices(h,lang)
         m=re.fullmatch(r'(?:lang/)?service-([a-z]+)(?:-(?:en|zh|tr|es))?',rel)
         if m:
             slug=m[1]

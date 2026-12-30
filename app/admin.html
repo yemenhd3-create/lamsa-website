@@ -22,7 +22,10 @@
 <label>وصف قصير<input name="label" maxlength="60" placeholder="محل ملابس · حملة سابقة"></label>
 <label>التصنيف<select name="cat"><option value="clothes">ملابس</option><option value="food">مطاعم وحلويات</option><option value="other">مجالات أخرى</option></select></label>
 <button class="go">أضف للموقع</button></form>
-<div id="works" class="wlist"></div></section>
+<div id="works" class="wlist"></div>
+<form id="addAudio" class="box"><h3>الأصوات (قسم «اسمع» في صفحة أعمالنا)</h3><p class="meta">ارفع، أو غيّر الملف، أو أخفِ، أو احذف. يفضّل MP3 أو M4A حتى 1 ميجابايت (دقيقة تقريباً)، وحتى 8 أصوات.</p>
+<label>اسم الصوت<input name="title" required maxlength="60"></label><label>الملف<input name="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" required></label><label class="chk"><input type="checkbox" name="ai"> صوت مولّد بالذكاء الاصطناعي (يظهر التنبيه للزوار)</label><button class="go">أضف الصوت</button><p class="meta" id="auMsg" role="status"></p></form>
+<div id="audioList"></div></section>
 <section id="t-texts" hidden>
 <div class="box"><h3>نصوص الموقع</h3><p>اختر اللغة والصفحة، عدّل النص ثم احفظ. «الأصلي» يرجعه كما كان.</p><div class="grid"><label>اللغة<select id="tLang"><option value="ar">العربية</option><option value="en">English</option><option value="zh">中文</option><option value="tr">Türkçe</option><option value="es">Español</option></select></label><label>الصفحة<select id="tPage"></select></label></div><label>ابحث عن جملة<input id="tFind" type="search"></label></div>
 <div id="tList"></div></section>

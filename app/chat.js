@@ -28,12 +28,16 @@ if(dock){const place=()=>{if(wide.matches){document.body.append(b);dock.classLis
 const w=dock.querySelector('.wa');if(w)w.setAttribute('aria-label',w.textContent.trim())}
 rest();
 // keyboard up: lift the sheet above it so the input stays in view
-const vv=window.visualViewport;if(vv){const fit=()=>{const h=document.documentElement.clientHeight,kb=Math.max(0,h-vv.height-vv.offsetTop),up=dg.open&&kb>120;dg.classList.toggle('kb',up);dg.style.marginBottom=up?kb+'px':'';dg.style.height=up?Math.min(vv.height-8,h*.7)+'px':'';if(up)log.scrollTop=log.scrollHeight};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);dg.addEventListener('close',fit)}
-const hist=[];let busy=false;const say=(t,me)=>{const p=el('p',me?'me':'',t);p.dir='auto';log.append(p);log.scrollTop=log.scrollHeight;return p};
+const vv=window.visualViewport;if(vv){const fit=()=>{const h=document.documentElement.clientHeight,kb=Math.max(0,h-vv.height-vv.offsetTop),up=dg.open&&kb>120;dg.classList.toggle('kb',up);dg.style.marginBottom=up?kb+'px':'';dg.style.maxHeight=up?Math.min(vv.height-8,h*.7)+'px':'';if(up)log.scrollTop=log.scrollHeight};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);dg.addEventListener('close',fit)}
+const grow=change=>{const a=dg.open&&!still?dg.offsetHeight:0;change();log.scrollTop=log.scrollHeight;const z=a&&dg.offsetHeight;if(z&&z!==a)dg.animate([{height:a+'px'},{height:z+'px'}],{duration:320,easing:'ease-out'})};
+const hist=[];let busy=false;const say=(t,me)=>{const p=el('p',me?'me':'',t);p.dir='auto';grow(()=>log.append(p));return p};
 say(hello);const cw=el('div','chips');for(const c of chips){const k=el('button','',c);k.type='button';k.onclick=()=>ask(c);cw.append(k)}log.append(cw);
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;cw.remove();say(q,true);inp.value='';act('thinking',2);hist.push({role:'user',content:q});const w=say('…');
 try{const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang,messages:hist.slice(-6)})});const j=await r.json();
-if(!r.ok)throw j;w.textContent=j.reply;hist.push({role:'assistant',content:j.reply});act('happy',3,3500)}catch(e){w.textContent=e?.error==='rate'?rate:fail;hist.pop();act('welcome',1,3000)}
+if(!r.ok)throw j;grow(()=>w.textContent=j.reply);hist.push({role:'assistant',content:j.reply});act('happy',3,3500)}catch(e){grow(()=>w.textContent=e?.error==='rate'?rate:fail);hist.pop();act('welcome',1,3000)}
 log.scrollTop=log.scrollHeight;busy=false}
-form.onsubmit=e=>{e.preventDefault();ask(inp.value)};b.onclick=()=>{if(!busy)act('welcome',1,3000);dg.showModal();inp.blur()};x.onclick=()=>dg.close();dg.onclick=e=>{if(e.target===dg)dg.close()};
+form.onsubmit=e=>{e.preventDefault();ask(inp.value)};let flyer;const land=()=>{flyer?.remove();flyer=null;face.style.visibility=boy.style.visibility=''};dg.addEventListener('close',land);
+const fly=from=>{const to=face.getBoundingClientRect();if(!from.width||!to.width)return;flyer=boy.cloneNode(true);flyer.classList.remove('duck');flyer.classList.add('flyer');Object.assign(flyer.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',visibility:''});dg.append(flyer);face.style.visibility=boy.style.visibility='hidden';
+flyer.animate([{transform:'none'},{transform:`translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`}],{duration:520,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'}).finished.then(()=>{face.style.visibility='';flyer?.remove();flyer=null},()=>{})};
+b.onclick=()=>{if(dg.open)return;if(!busy)act('welcome',1,3000);const from=boy.getBoundingClientRect();dg.showModal();inp.blur();if(!still)fly(from)};x.onclick=()=>dg.close();dg.onclick=e=>{if(e.target===dg)dg.close()};
 }).catch(()=>{});})();

@@ -71,11 +71,11 @@ body.has-buddy{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 @media(max-width:360px){.dock.has-buddy .botbtn small{display:none}.dock.has-buddy{gap:6px}.arch{width:52px}}
 .bot header .who{flex:1;min-width:0;display:flex;flex-direction:column;margin-inline-start:10px;line-height:1.35}
 .bot header .who small{padding:0}
-dialog.bot{margin:auto auto 0;width:min(100vw,440px);height:min(58dvh,480px);min-height:min(360px,70dvh);max-width:100vw;border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);padding:0}
+dialog.bot{margin:auto auto 0;width:min(100vw,440px);height:fit-content;min-height:40dvh;max-height:70dvh;max-width:100vw;border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);padding:0}
 dialog.bot[open]{display:flex;flex-direction:column}
 dialog.bot::backdrop{background:rgba(0,0,0,.35)}
 .bot header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
-.bot .log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.bot .log{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .bot .log p{max-width:86%;padding:8px 12px;border-radius:14px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;align-self:flex-start}
 .bot .log p.me{align-self:flex-end;background:var(--acc);color:var(--on)}
 .bot .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -107,3 +107,12 @@ html[lang=ar] h1[data-h2]{line-height:1.65}
 @media(max-width:360px){.dock.has-buddy .botbtn{gap:5px}.dock.has-buddy .botbtn .lbl b{white-space:normal;font-size:12px;line-height:1.2}.dock.has-buddy .btn.line{font-size:11px!important;max-width:96px;padding-inline:8px!important}}
 .dock.has-buddy .botbtn .arch{margin:0}
 dialog.bot.kb{min-height:0}.bot.kb nav,.bot.kb>small{display:none}
+/* small sheet that grows with the talk; the boy flies from the bar into its header */
+.bot>*{flex-shrink:0}.bot>.log{flex-shrink:1}
+.bot header{padding:4px 12px}.bot .arch.face{width:38px;height:44px;border-radius:19px 19px 8px 8px}
+.bot .who b{font-size:14px}.bot header .x{min-height:36px;font-size:13px}
+.bot .log{padding:8px 12px;gap:6px}.bot .log p{font-size:14px;padding:6px 11px;line-height:1.6}
+.bot .chips button{min-height:36px;font-size:13px;padding:2px 11px}.bot nav a{min-height:32px}.bot form input,.bot .go{min-height:42px}
+.bot>small{padding:0 14px calc(5px + env(safe-area-inset-bottom));font-size:10px}
+.bot .arch.flyer{position:fixed;margin:0;z-index:2;pointer-events:none;transform-origin:0 0;animation:none}
+.bot .arch.flyer .buddy{animation:none}

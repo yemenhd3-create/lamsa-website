@@ -77,17 +77,29 @@
 "Sesli reklam",
 "Anuncio de audio"
 ],
-"إعلان صوتي: لمسة": [
-"Audio ad: Lamsa",
-"语音广告：Lamsa",
-"Sesli reklam: Lamsa",
-"Anuncio de audio: Lamsa"
+"صوت مروان": [
+"Marwan's voice",
+"Marwan 的声音",
+"Marwan'ın sesi",
+"Voz de Marwan"
 ],
-"إعلان لمسة": [
-"The Lamsa ad",
-"Lamsa 广告",
-"Lamsa reklamı",
-"El anuncio de Lamsa"
+"صوت مروان المستنسخ": [
+"Marwan's cloned voice",
+"Marwan 的克隆声音",
+"Marwan'ın klonlanmış sesi",
+"Voz clonada de Marwan"
+],
+"صوت عمر": [
+"Omar's voice",
+"Omar 的声音",
+"Omar'ın sesi",
+"Voz de Omar"
+],
+"صوت مروان المستنسخ وصوت عمر مولّدان بالذكاء الاصطناعي.": [
+"Marwan's cloned voice and Omar's voice are AI-generated.",
+"Marwan 的克隆声音和 Omar 的声音由人工智能生成。",
+"Marwan'ın klonlanmış sesi ve Omar'ın sesi yapay zekâ ile üretilmiştir.",
+"La voz clonada de Marwan y la voz de Omar están generadas con IA."
 ],
 "إغلاق": [
 "Close",

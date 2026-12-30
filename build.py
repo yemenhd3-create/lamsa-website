@@ -5,7 +5,9 @@ SRC=os.environ.get('SRC','src'); BASE=os.environ.get('BASE','https://lamsa-agenc
 h=open('templates.html').read(); out='dist'
 shutil.rmtree(out,ignore_errors=True); os.makedirs(out+'/media')
 shutil.copytree(SRC+'/fonts',out+'/fonts')
-for f in os.listdir(SRC+'/media'): shutil.copy(f'{SRC}/media/{f}',f'{out}/media/{f}')
+for f in os.listdir(SRC+'/media'):
+    if f.startswith('w-') and f.endswith('.webp'): continue  # old client designs stay out of the site
+    shutil.copy(f'{SRC}/media/{f}',f'{out}/media/{f}')
 css=open(SRC+'/site.css').read()+'''
 /* standalone site: keep the fixed dock clear of the footer, and keep long labels whole */
 @media(max-width:759px){body:has(.dock){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -49,7 +51,7 @@ for key,lang,dr,body in pages:
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t}</title>
 <meta name="description" content="{d}">
-<meta name="theme-color" content="#0c0a09">
+<meta name="theme-color" content="#f5efe6">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{t}">
@@ -80,6 +82,6 @@ open(out+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {BASE}/sit
 open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc></url>' for u in urls)+'</urlset>\n')
 
 card(192,192,.86,out+'/icon-192.png'); card(512,512,.8,out+'/icon-512.png')
-json.dump({"name":"لمسة","short_name":"لمسة","start_url":"/","display":"standalone","background_color":"#0c0a09","theme_color":"#0c0a09","dir":"rtl","lang":"ar","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]},open(out+'/site.webmanifest','w'),ensure_ascii=False)
+json.dump({"name":"لمسة","short_name":"لمسة","start_url":"/","display":"standalone","background_color":"#f5efe6","theme_color":"#f5efe6","dir":"rtl","lang":"ar","icons":[{"src":"/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png"}]},open(out+'/site.webmanifest','w'),ensure_ascii=False)
 
 import sys; sys.path.insert(0,'app'); import app_build; app_build.run(out)

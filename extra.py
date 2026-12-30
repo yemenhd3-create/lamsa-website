@@ -7,23 +7,42 @@ NEW={ # lang: (clothing label, paint label, realty label, location, youtube, fil
 'tr':('Giyim mağazası · Geçmiş kampanya','Boya · Geçmiş kampanya','Emlak · Geçmiş kampanya','Al Turbah, Taiz, Yemen · Uzaktan da hizmet veriyoruz','YouTube',('Tümü','Giyim','Yemek ve tatlı','Diğer'),'Sitede bir reklam oynattığınızda YouTube oynatıcısı yüklenir ve YouTube politikası geçerli olur.','Kapat','YouTube’da aç'),
 'es':('Tienda de ropa · Campaña anterior','Pintura · Campaña anterior','Inmobiliaria · Campaña anterior','Al Turbah, Taiz, Yemen · También a distancia','YouTube',('Todo','Ropa','Comida y dulces','Otros'),'Al reproducir un anuncio en el sitio se carga el reproductor de YouTube y se aplica su política.','Cerrar','Abrir en YouTube')}
 YT='https://www.youtube.com/@lamsa-agency'
+# the gallery shows Lamsa's design samples, labelled as samples, never as client work
+CATS=('clothes','clothes','other','food','food','food')
+SAMPLES={ # lang: (six names, card label, heading, note, FAQ answer)
+'ar':(('ملابس','عبايات','عطور','بُن','حلويات','مطعم'),'نموذج تصميم','نماذج تصميم','نماذج تصميم توضيحية، وليست أعمالاً لعملاء.','صور «نماذج التصميم» توضيحية، وليست أعمالاً لعملاء.'),
+'en':(('Clothing','Abayas','Perfume','Coffee','Sweets','Restaurant'),'Design sample','Design samples','Illustrative design samples, not client work.','The “Design samples” images are illustrative, not client work.'),
+'zh':(('服装','长袍','香水','咖啡','甜品','餐厅'),'设计样例','设计样例','仅为设计样例，并非客户作品。','“设计样例”中的图片仅作演示，并非客户作品。'),
+'tr':(('Giyim','Ferace','Parfüm','Kahve','Tatlı','Restoran'),'Tasarım örneği','Tasarım örnekleri','Temsili tasarım örnekleridir, müşteri işi değildir.','“Tasarım örnekleri” görselleri temsilidir, müşteri işi değildir.'),
+'es':(('Ropa','Abayas','Perfume','Café','Dulces','Restaurante'),'Muestra de diseño','Muestras de diseño','Muestras de diseño ilustrativas, no son trabajos de clientes.','Las imágenes de «Muestras de diseño» son ilustrativas, no trabajos de clientes.')}
+OLDHEAD={'ar':('من شغلنا','اضغط لمشاهدة الإعلان.'),'en':('Our work','Tap to watch.'),'zh':('我们的作品','点击观看。'),'tr':('İşlerimiz','İzlemek için dokunun.'),'es':('Nuestro trabajo','Toque para ver.')}
+FAQ={'ar':'أعمال «من شغلنا» حقيقية. وما كُتب عليه «نموذج توضيحي» ليس لعميل.','en':'“Our work” is real. Anything marked “Illustrative sample” is not a client’s.','zh':'“我们的作品”是真实案例。标有“演示样例”的并非客户作品。','tr':'“İşlerimiz” gerçektir. “Tanıtım örneği” yazanlar müşteriye ait değildir.','es':'«Nuestro trabajo» es real. Lo marcado como «Ejemplo ilustrativo» no es de ningún cliente.'}
+def samples(key,lang,body):
+    names,label,head,note,answer=SAMPLES[lang]
+    grid='<div class="real">'+''.join(f'<a class="port sample" data-cat="{c}" href="/media/s-{i}.webp" target="_blank" rel="noopener"><span class="shot"><img data-a="s-{i}.webp" width="600" height="750" alt="{label}: {n}" loading="lazy"></span><b>{n}</b><small>{label}</small></a>' for i,(n,c) in enumerate(zip(names,CATS),1))+'</div>'
+    body,g=re.subn(r'<div class="real">.*?</a></div>',lambda m:grid,body,flags=re.S)
+    body=re.sub(r'(<div class="phone slides">)(?:<img[^>]*>)+',lambda m:m[1]+''.join(f'<img data-a="s-{i}.webp" width="600" height="750" alt="{label}: {names[i-1]}">' for i in (2,4,5)),body)
+    k=[0]
+    def other(m): k[0]+=1; return f'data-a="s-{(k[0]-1)%6+1}.webp" width="600" height="750"'
+    body=re.sub(r'data-a="w-[^"]*\.webp"(?: width="\d+" height="\d+")?',other,body)
+    t,p=OLDHEAD[lang]
+    if key=='index' or key.startswith('lang/'):
+        assert g==1,key
+        for a,b in ((f'<h2>{t}</h2><p class="matrix-prose">{p}</p>',f'<h2>{head}</h2><p class="matrix-prose">{note}</p>'),(f'<p class="tagline">{t}</p>',f'<p class="tagline">{head}</p>'),(FAQ[lang],answer)):
+            assert a in body,(key,a); body=body.replace(a,b)
+    if key=='work':
+        a=f'<p class="kick">أعمال حقيقية</p><h2>{t}</h2><p>{p}</p>'; assert g==1 and a in body,key
+        body=body.replace(a,f'<p class="kick">معرض</p><h2>{head}</h2><p>{note}</p>')
+    assert FAQ[lang] not in body,key
+    return body
 def work(cls,vid,short,img,name,label,cat,glyph):
     u=f'https://www.youtube.com/shorts/{vid}' if short else f'https://www.youtube.com/watch?v={vid}'
     return (f'<a class="{cls}" data-cat="{cat}" href="{u}" target="_blank" rel="noopener"><span class="shot"><img data-a="{img}" alt="{name}" loading="lazy">{glyph}</span></span><b lang="ar" dir="rtl">{name}</b><small>{label}</small></a>')
 def apply(key,lang,body):
     if key.startswith('portfolio'): return body
     c,paint,realty,loc,yt,chips,note,close,openyt=NEW[lang]
-    def grid(m):
-        g=m.group(0)
-        glyph=re.search(r'<span class="rplay">.*?</svg>',g,re.S).group(0)
-        def cat(a):
-            a=a.group(0); k='food' if ('w-shaibani' in a or 'w-rasheed' in a) else 'clothes'
-            return a.replace('<a class=',f'<a data-cat="{k}" class=',1)
-        g=re.sub(r'<a class="(?:port|land)".*?</a>',cat,g,flags=re.S)
-        i=g.index('class="land"'); i=g.rindex('<a ',0,i)
-        g=g[:i]+work('land','8I9XNqJkTIE',True,'w-shein.webp','شي إن التربة',c,'clothes',glyph)+g[i:]
-        return g[:-6]+work('land','PFkHuGSu7qI',False,'w-silk.webp','طلاء SILK M.M',paint,'other',glyph)+work('land','QTKJj1tm7YA',False,'w-22may.webp','مكتب 22 مايو للعقارات',realty,'other',glyph)+'</div>'
-    body,n=re.subn(r'<div class="real">.*?</a></div>',grid,body,flags=re.S)
+    n=key=='work'
+    body=samples(key,lang,body)
     if n and key=='work':
         bar='<div class="wfilter" role="group">'+''.join(f'<button type="button" data-f="{f}" aria-pressed="{"true" if f=="all" else "false"}">{t}</button>' for f,t in zip(('all','clothes','food','other'),chips))+'</div>'
         body=body.replace('<div class="real">',bar+'<div class="real">',1)

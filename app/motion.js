@@ -13,6 +13,8 @@ if(story&&has){story.classList.add('live');const li=[...story.querySelectorAll('
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)set(li.indexOf(e.target))}),{rootMargin:'-55% 0px -35% 0px'});
  li.forEach((e,i)=>{io.observe(e);e.addEventListener('click',()=>set(i))});}
 // gentle fade-in for blocks below the first screen; nothing is hidden without this script
+// keep the floating assistant button off the stage circle while it is on screen
+const ring=document.querySelector('.cycle');if(ring&&has)new IntersectionObserver(es=>document.body.classList.toggle('atcycle',es[0].isIntersecting)).observe(ring);
 if(still||!has)return;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0){e.target.classList.add('in');io.unobserve(e.target)}}));
 document.querySelectorAll('main section:not(.hero)>:is(h1,h2,h3,p,.icon-box,.kick,.try,.pick-panel,.cmp,.ofrm,.row),.real>a,.acc details,.olist li,.cases>article,.fwrap>div').forEach(e=>{

@@ -1,5 +1,5 @@
 # Owner request, Dec 30: scroll story, request choices in the bottom form, clearer contact footer.
-import re, json, html as H
+import re, json, math, html as H
 from i18n import ORDER, SERVICES
 STORY=json.load(open('app/story.json',encoding='utf-8'))
 HOME={'index':'ar','lang/en':'en','lang/zh':'zh','lang/tr':'tr','lang/es':'es'}
@@ -16,15 +16,23 @@ OLD={'en':'The information in the contact form is not stored on the site.','zh':
 def story(lang):
     s=STORY[lang];t=L[lang];n=len(s['steps'])
     scenes=['<img class="s-logo" src="/media/logo-light.webp" alt="">',
-      '<div class="sw"><i></i><i></i><i></i><i></i></div>',
+      '<div class="cal">'+''.join(f'<i{" class=on" if k in (1,4,7,10,12) else ""}></i>' for k in range(14))+'</div>',
       f'<figure class="s-ad"><img src="/media/dress-ad.webp" alt="" loading="lazy"><small>{t["sample"]}</small></figure>',
-      '<div class="bars">'+'<i></i>'*11+'</div>',
       '<div class="ok">✓</div>',
-      '<div class="trio">'+''.join(f'<img src="/media/{x}" alt="" loading="lazy">' for x in ('w-arafat-sea.webp','w-monaseb.webp','w-trend.webp'))+'</div>']
+      '<div class="crowd">'+'<i></i>'*13+'</div>']
     sc=''.join(f'<div class="scene{" on" if i==0 else ""}">{x}<b>{H.escape(s["steps"][i][0])}</b></div>' for i,x in enumerate(scenes))
     li=''.join(f'<li{" class=on" if i==0 else ""}><span>{i+1:02d}</span><div><h3>{H.escape(a)}</h3><p>{H.escape(b)}</p></div></li>' for i,(a,b) in enumerate(s['steps']))
     return (f'<section id="method" class="story2"><p class="kick">{s["kick"]}</p><h2>{s["title"]}</h2><div class="sgrid">'
             f'<div class="sstage" aria-hidden="true"><div class="scount"><em>01</em> / {n:02d}</div>{sc}</div><ol>{li}</ol></div></section>')
+def cycle(lang):
+    # the five stage names around the brand: names only, the method itself stays private
+    names=[x[0] for x in STORY[lang]['steps']]; rtl=lang=='ar'
+    def at(deg,r):
+        x=r*math.cos(math.radians(deg)); return round(50-x if rtl else 50+x,2),round(50+r*math.sin(math.radians(deg)),2)
+    arrows=''.join(f'<path d="M-2.4 -2.6L2 0L-2.4 2.6" transform="translate({round(50+36*math.cos(math.radians(a)),2)} {round(50+36*math.sin(math.radians(a)),2)}) rotate({a+90})"/>' for a in (-54,18,90,162,234))
+    nodes=''.join(f'<li style="left:{at(-90+72*i,36)[0]}%;top:{at(-90+72*i,36)[1]}%"><span>{H.escape(n)}</span></li>' for i,n in enumerate(names))
+    return (f'<div class="cycle"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="36"/>{arrows}</svg>'
+            f'<span class="core">{"لمسة" if rtl else "Lamsa"}</span><ol>{nodes}</ol></div>')
 def contact(lang):
     o=ORDER[lang];t=L[lang]
     pairs=list(zip(TOP[:1],t['top'][:1]))+list(zip(SERVICES,o['S']))+[('رسالة عامة',t['msg'])]
@@ -63,6 +71,10 @@ def apply(h,key):
         h,a=re.subn(r'<section id="method".*?</section>',lambda m:story(lang),h,count=1,flags=re.S)
         h,b=re.subn(r'<section id="contact" class="cta">.*?</section>',lambda m:contact(lang),h,count=1,flags=re.S)
         assert a==1 and b==1,(key,a,b)
+        h,c=re.subn(r'<div class="stage">',lambda m:cycle(lang)+m[0],h,count=1); assert c==1
+        # the plan comes before the gallery, so pictures sit lower on the page
+        m=re.search(r'<section id="method".*?</section>',h,re.S); sec=m[0]; h=h.replace(sec,'',1)
+        assert '<section id="real">' in h; h=h.replace('<section id="real">',sec+'<section id="real">',1)
         if lang in OLD:
             assert OLD[lang] in h,key
             h=h.replace(OLD[lang],L[lang]['keep'])

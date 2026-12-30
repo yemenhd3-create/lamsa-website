@@ -359,5 +359,8 @@ export default{async fetch(req,env,ctx){
   const r=await page(req,env,u);
   if(u.pathname.startsWith('/admin')){const h=new Headers(r.headers);h.set('x-frame-options','DENY');h.set('x-robots-tag','noindex, nofollow');h.set('referrer-policy','no-referrer');
     h.set('content-security-policy',"default-src 'self'; img-src 'self' https://i.ytimg.com; style-src 'self'; script-src 'self'; frame-ancestors 'none'");return new Response(r.body,{status:r.status,headers:h});}
-  return r;
+  const h=new Headers(r.headers);h.set('x-content-type-options','nosniff');h.set('x-frame-options','SAMEORIGIN');
+  h.set('referrer-policy','strict-origin-when-cross-origin');h.set('permissions-policy','camera=(), microphone=(), geolocation=()');
+  h.set('content-security-policy',"base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
+  return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});
 }};

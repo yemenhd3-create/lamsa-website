@@ -6,7 +6,7 @@ NEW={ # lang: (clothing label, paint label, realty label, location, youtube, fil
 'zh':('服装店 · 往期活动','涂料 · 往期活动','房地产 · 往期活动','也门塔伊兹省图尔巴 · 支持远程服务','YouTube',('全部','服装','餐饮甜品','其他'),'在本网站播放广告时会加载 YouTube 播放器，并适用 YouTube 的政策。','关闭','在 YouTube 打开'),
 'tr':('Giyim mağazası · Geçmiş kampanya','Boya · Geçmiş kampanya','Emlak · Geçmiş kampanya','Al Turbah, Taiz, Yemen · Uzaktan da hizmet veriyoruz','YouTube',('Tümü','Giyim','Yemek ve tatlı','Diğer'),'Sitede bir reklam oynattığınızda YouTube oynatıcısı yüklenir ve YouTube politikası geçerli olur.','Kapat','YouTube’da aç'),
 'es':('Tienda de ropa · Campaña anterior','Pintura · Campaña anterior','Inmobiliaria · Campaña anterior','Al Turbah, Taiz, Yemen · También a distancia','YouTube',('Todo','Ropa','Comida y dulces','Otros'),'Al reproducir un anuncio en el sitio se carga el reproductor de YouTube y se aplica su política.','Cerrar','Abrir en YouTube')}
-YT='https://www.youtube.com/@lamsa-agency'
+YT='https://www.youtube.com/channel/UCCo4e9QV91vd6UV74Gv-HIg'
 # the gallery shows Lamsa's design samples, labelled as samples, never as client work
 CATS=('clothes','clothes','other','food','food','food')
 SAMPLES={ # lang: (six names, card label, heading, note, FAQ answer)
@@ -47,7 +47,7 @@ def apply(key,lang,body):
         bar='<div class="wfilter" role="group">'+''.join(f'<button type="button" data-f="{f}" aria-pressed="{"true" if f=="all" else "false"}">{t}</button>' for f,t in zip(('all','clothes','food','other'),chips))+'</div>'
         body=body.replace('<div class="real">',bar+'<div class="real">',1)
     body=re.sub(r'(<a [^>]*href="https://www\.facebook\.com/61552070271795"[^>]*>[^<]*</a>)(</p>)',rf'\1 · <a class="more" href="{YT}" target="_blank" rel="noopener">{yt}</a>\2<p class="where">{loc}</p>',body)
-    body=re.sub(r'(<dd><a class="more" href="https://www\.facebook[^>]*>[^<]*</a></dd>)',rf'\1<dt>{yt}</dt><dd><a class="more" href="{YT}" target="_blank" rel="noopener">@lamsa-agency</a></dd>',body)
+    body=re.sub(r'(<dd><a class="more" href="https://www\.facebook[^>]*>[^<]*</a></dd>)',rf'\1<dt>{yt}</dt><dd><a class="more" href="{YT}" target="_blank" rel="noopener">لمسة</a></dd>',body)
     k=0
     body,k=re.subn(r'(id="privacy"><details><summary>[^<]*</summary><p[^>]*>[^<]*)(</p>)',lambda m:m[1]+' '+note+m[2],body)
     if key=='privacy':

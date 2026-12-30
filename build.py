@@ -1,7 +1,7 @@
 import re,shutil,os,html,sys,json
 import extra
 from PIL import Image
-SRC=os.environ.get('SRC','src'); BASE=os.environ.get('BASE','https://lamsa-yem.pages.dev')
+SRC=os.environ.get('SRC','src'); BASE=os.environ.get('BASE','https://lamsa-ads.pages.dev')
 h=open('templates.html').read(); out='dist'
 shutil.rmtree(out,ignore_errors=True); os.makedirs(out+'/media')
 shutil.copytree(SRC+'/fonts',out+'/fonts')

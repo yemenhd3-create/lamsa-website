@@ -124,9 +124,12 @@ _ld={"@context":"https://schema.org","@graph":[
     {"@type":"Organization","@id":BASE+"/#org","name":"لمسة","alternateName":"Lamsa","url":BASE+"/","logo":BASE+"/icon-512.png"},
     {"@type":"WebSite","@id":BASE+"/#site","name":"لمسة","alternateName":"Lamsa","url":BASE+"/","publisher":{"@id":BASE+"/#org"}}]}
 _p=out+'/index.html'; _h=open(_p).read()
-# the home snippet names what the agency sells
-_d='لمسة، وكالة تسويق محلية برؤية عالمية: تصاميم وفيديو وإعلانات صوتية وخطط نشر تناسب بضاعتك وتلفت زبونك.'
+# home snippet: Marwan's approved wording; the hero banner is kept out of snippets so Google takes it
+_d='من نحن؟ لمسة وكالة تسويق، نقدم جميع خدمات الإعلانات بمختلف أنواعها للأفراد والشركات والمؤسسات. تواصل معنا الآن'
 _h,_n=re.subn(r'(<meta (?:name="description"|property="og:description") content=")[^"]*"(?: data-t="[^"]*")?',lambda m:m[1]+_d+'"',_h); assert _n==2
+_h,_n=re.subn(r'<div class="bnr"',r'<div data-nosnippet class="bnr"',_h); assert _n==1
+# trial hashtag line at the bottom of the home page, never part of the snippet
+_h,_n=re.subn(r'<p class="fend">',lambda m:'<p class="fend"><span data-nosnippet>#لمسة #وكالة_تسويق #تصميم_إعلانات</span></p>'+m[0],_h); assert _n==1
 open(_p,'w').write(_h.replace('</head>','<script type="application/ld+json">'+json.dumps(_ld,ensure_ascii=False)+'</script>\n</head>',1))
 
 # Google Search Console ownership tag (public value, home page only); keep it or Google drops the verification

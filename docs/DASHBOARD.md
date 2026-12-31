@@ -2,6 +2,7 @@
 آخر تحديث: 30 ديسمبر 2026
 
 - الرابط المعتمد: https://lamsa-ads.pages.dev. **نُشر 31 ديسمبر بأمر «انشر»**: الفهرسة مفتوحة لهذا النطاق فقط (شرط اسم النطاق في app/_worker.js)، و/admin وصفحة 404 وأي نطاق آخر تبقى noindex. عند ربط نطاق خاص يجب تحديث الشرط.
+- المواقع القديمة (31 ديسمبر، بأمر القائد، دون حذف أي مشروع أو بيانات): lamsa-agency يحوّل كل مساراته 301 إلى lamsa-ads (docs/agency-redirect_worker.js، والرجوع بـ Rollback)، وlamsa-preview-6f6 وlamsa-yem وlamsa-spin-preview ممنوعة من محركات البحث.
 - قاعدة البيانات واحدة (lamsa) في حساب صاحب الموقع. نسخة كلمة مرور المدير للرجوع: settings.password_before_publish.
 - مشروعان قديمان باقيان ولا يُحذفان دون موافقته.
 - المعاينة: https://lamsa-preview-6f6.pages.dev (آخر ما في site-v6).

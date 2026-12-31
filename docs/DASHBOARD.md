@@ -3,7 +3,7 @@
 
 - الرابط المعتمد: https://lamsa-ads.pages.dev. **نُشر 31 ديسمبر بأمر «انشر»**: الفهرسة مفتوحة لهذا النطاق فقط (شرط اسم النطاق في app/_worker.js)، و/admin وصفحة 404 وأي نطاق آخر تبقى noindex. عند ربط نطاق خاص يجب تحديث الشرط.
 - وسم تحقق Google Search Console في head الصفحة الرئيسية (آخر build.py). لا تحذفه، وإلا يسقط التحقق.
-- ظهور Google (1 يناير): favicon.ico وأيقونات 192/180، og:site_name «لمسة»، بيانات WebSite وOrganization ووصف للرئيسية (آخر build.py)، وdata-nosnippet على المساعد (app/chat.js). تحديث Google للنتيجة يأخذ أياماً إلى أسابيع.
+- ظهور Google (1 يناير): favicon.ico وأيقونات 192/180، og:site_name «لمسة»، بيانات WebSite وOrganization (آخر build.py)، وdata-nosnippet على المساعد (app/chat.js). وصف الرئيسية بصياغة مروان المعتمدة (1 يناير)، وبانر الرئيسية data-nosnippet. سطر هاشتاج تجريبي أسفل الرئيسية (data-nosnippet). تحديث Google للنتيجة يأخذ أياماً إلى أسابيع.
 - المواقع القديمة (31 ديسمبر، بأمر القائد، دون حذف أي مشروع أو بيانات): lamsa-agency يحوّل كل مساراته 301 إلى lamsa-ads (docs/agency-redirect_worker.js، والرجوع بـ Rollback)، وlamsa-preview-6f6 وlamsa-yem وlamsa-spin-preview ممنوعة من محركات البحث.
 - قاعدة البيانات واحدة (lamsa) في حساب صاحب الموقع. نسخة كلمة مرور المدير للرجوع: settings.password_before_publish.
 - مشروعان قديمان باقيان ولا يُحذفان دون موافقته.

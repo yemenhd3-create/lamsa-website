@@ -109,6 +109,26 @@ open(out+'/404.html','w').write(h)
 import v10; v10.run(out)
 import v11; v11.run(out)
 
+# how search engines show the site: favicon (48px multiples), site name and publisher
+from PIL import Image
+Image.open(out+'/icon-192.png').save(out+'/favicon.ico',sizes=[(16,16),(32,32),(48,48)])
+_icons=('<link rel="icon" href="/favicon.ico" sizes="48x48">\n<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">\n'
+        '<link rel="apple-touch-icon" sizes="180x180" href="/icon.png">\n<meta property="og:site_name" content="لمسة">')
+import glob
+for _p in glob.glob(out+'/**/*.html',recursive=True):
+    if _p.endswith('admin.html'): continue
+    _h=open(_p).read()
+    _h=re.sub(r'<link rel="?(?:icon|apple-touch-icon)"?[^>]*>\n?','',_h)
+    open(_p,'w').write(_h.replace('</head>',_icons+'\n</head>',1))
+_ld={"@context":"https://schema.org","@graph":[
+    {"@type":"Organization","@id":BASE+"/#org","name":"لمسة","alternateName":"Lamsa","url":BASE+"/","logo":BASE+"/icon-512.png"},
+    {"@type":"WebSite","@id":BASE+"/#site","name":"لمسة","alternateName":"Lamsa","url":BASE+"/","publisher":{"@id":BASE+"/#org"}}]}
+_p=out+'/index.html'; _h=open(_p).read()
+# the home snippet names what the agency sells
+_d='لمسة، وكالة تسويق محلية برؤية عالمية: تصاميم وفيديو وإعلانات صوتية وخطط نشر تناسب بضاعتك وتلفت زبونك.'
+_h,_n=re.subn(r'(<meta (?:name="description"|property="og:description") content=")[^"]*"(?: data-t="[^"]*")?',lambda m:m[1]+_d+'"',_h); assert _n==2
+open(_p,'w').write(_h.replace('</head>','<script type="application/ld+json">'+json.dumps(_ld,ensure_ascii=False)+'</script>\n</head>',1))
+
 # Google Search Console ownership tag (public value, home page only); keep it or Google drops the verification
 _p=out+'/index.html'; _h=open(_p).read()
 open(_p,'w').write(_h.replace('<head>','<head>\n<meta name="google-site-verification" content="WXqYafFn6jo01YUhYEFLX3quid8J-mzBuUUAJGezHAg" />',1))

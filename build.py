@@ -108,3 +108,7 @@ open(out+'/404.html','w').write(h)
 
 import v10; v10.run(out)
 import v11; v11.run(out)
+
+# Google Search Console ownership tag (public value, home page only); keep it or Google drops the verification
+_p=out+'/index.html'; _h=open(_p).read()
+open(_p,'w').write(_h.replace('<head>','<head>\n<meta name="google-site-verification" content="WXqYafFn6jo01YUhYEFLX3quid8J-mzBuUUAJGezHAg" />',1))

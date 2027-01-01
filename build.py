@@ -135,3 +135,30 @@ open(_p,'w').write(_h.replace('</head>','<script type="application/ld+json">'+js
 # Google Search Console ownership tag (public value, home page only); keep it or Google drops the verification
 _p=out+'/index.html'; _h=open(_p).read()
 open(_p,'w').write(_h.replace('<head>','<head>\n<meta name="google-site-verification" content="WXqYafFn6jo01YUhYEFLX3quid8J-mzBuUUAJGezHAg" />',1))
+
+# Marwan's WhatsApp channel: a follow card near the top of every home page and a footer button on all pages
+CH='https://whatsapp.com/channel/0029Vb9GxuZI1rcm8b3tsR2e'
+CHN='لمسة | نصيحة تسويقية يومية'
+_ct={'ar':('تابع قناتنا على واتساب','نصيحة تسويقية كل يوم لأصحاب المحلات والمشاريع الصغيرة، تطبقها من هاتفك.','تابع القناة'),
+ 'en':('Follow our WhatsApp channel','A daily marketing tip for shops and small businesses, in Arabic.','Follow the channel'),
+ 'zh':('关注我们的 WhatsApp 频道','面向店铺和小企业的每日营销建议（阿拉伯语）。','关注频道'),
+ 'tr':('WhatsApp kanalımızı takip edin','Dükkânlar ve küçük işletmeler için her gün bir pazarlama ipucu (Arapça).','Kanalı takip et'),
+ 'es':('Sigue nuestro canal de WhatsApp','Un consejo diario de marketing para tiendas y pequeños negocios, en árabe.','Seguir el canal')}
+def _chbtn(t):
+    return ('<a class="wasend chfollow" href="'+CH+'" target="_blank" rel="noopener"><span class="wi"><svg class="i10" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 20.5 4.8 16A8.500 8.500 0 1 1 8 19.2z"/><path d="M9 8.500c-.500 2.500 3.500 7 6.500 6.500l1-1.500-2.500-1.200-1 1c-1.200-.4-2.600-1.800-3-3l1-1L9.800 7z"/></svg></span>'
+            '<span><b>'+t[2]+'</b><small dir="rtl">'+CHN+'</small></span></a>')
+_foot=_home=0
+for _p in glob.glob(out+'/**/*.html',recursive=True):
+    _h=open(_p).read()
+    if '<footer class="foot3">' not in _h: continue
+    _name=os.path.relpath(_p,out)[:-5]
+    _l=_name[-2:] if _name.startswith('lang/') else 'ar'
+    t=_ct[_l]
+    _a=_h.index('<footer class="foot3">'); _b=_h.index('<div class="f3soc">',_a)
+    _b=_h.rindex('</div>',_a,_b)   # end of .f3top
+    _h=_h[:_b]+_chbtn(t)+_h[_b:]; _foot+=1
+    if _name=='index' or _name in ('lang/en','lang/zh','lang/tr','lang/es'):
+        _s='<section id="channel" class="tint" style="text-align:center"><h2>'+t[0]+'</h2><p>'+t[1]+'</p>'+_chbtn(t)+'</section>'
+        _h,_n=re.subn(r'<section class="vision"',lambda m:_s+m[0],_h,count=1); _home+=_n
+    open(_p,'w').write(_h)
+print('channel: footers',_foot,'home cards',_home)

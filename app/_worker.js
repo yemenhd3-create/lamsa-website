@@ -327,13 +327,17 @@ const BANNER=/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+\/]+={0,2})$/;
 const PRIVATE_CONTACT=/(?:wa[.]me(?:\/|%2f)|(?:api[.]|web[.])?whatsapp[.]com\/send|whatsapp:\/\/send|(?:\+|%2b|00)?967[ .()\-]*7(?:[ .()\-]*[0-9]){8})/i;
 const SOCIALS=['facebook','instagram','x','tiktok','youtube','email'];
 const socialOf=async db=>{try{return JSON.parse((await get(db,'social'))||'{}')}catch{return{}}};
-// Private follow-up links: /r/<code> opens one regional offer and notes when. No IP or browser string is kept.
+// Private follow-up links: /r/<code> opens a regional offer or a request page and notes when. No IP or browser string is kept.
 const TRACKS=/*__TRACKS__*/{"codes":{},"key":""};
+const TRACK_PAGES=['/order.html','/lang/companies-en.html'];
 const ROBOT=/bot|crawl|spider|scan|preview|proofpoint|mimecast|barracuda|safelinks|imageproxy|facebookexternalhit|whatsapp|curl|wget|python|headless/i;
 async function track(req,env,u){
   const h={'cache-control':'no-store','x-robots-tag':'noindex, nofollow','referrer-policy':'no-referrer'};
   const code=(/^\/r\/([a-z0-9]{8})\/?$/.exec(u.pathname)||[])[1];
-  if(!code||!Object.hasOwn(TRACKS.codes,code)||!OFFERS[TRACKS.codes[code]])return new Response('Not found',{status:404,headers:h});
+  const to=code&&Object.hasOwn(TRACKS.codes,code)?TRACKS.codes[code]:'';
+  // a target is either a region's offer or one of the two public request pages
+  const location=TRACK_PAGES.includes(to)?to:Object.hasOwn(OFFERS,to)?'/offer-'+OFFERS[to].key:'';
+  if(!location)return new Response('Not found',{status:404,headers:h});
   if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405,headers:{...h,allow:'GET, HEAD'}});
   if(req.method==='GET'&&env.DB){try{
     await init(env.DB);
@@ -342,7 +346,7 @@ async function track(req,env,u){
     await env.DB.prepare('INSERT INTO opens(code,at,auto,country) SELECT ?1,?2,?3,?4 WHERE NOT EXISTS(SELECT 1 FROM opens WHERE code=?1 AND auto=?3 AND at>?5) AND (SELECT COUNT(*) FROM opens WHERE code=?1)<300')
       .bind(code,now,auto,String(req.cf?.country||'').slice(0,2),now-60000).run();
   }catch(e){console.log('track',e.message)}}
-  return new Response(null,{status:302,headers:{...h,location:'/offer-'+OFFERS[TRACKS.codes[code]].key}});
+  return new Response(null,{status:302,headers:{...h,location}});
 }
 async function api(req,env,path,ctx){
   const db=env.DB;if(!db)return J({error:'db'},503);

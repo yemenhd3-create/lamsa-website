@@ -101,7 +101,7 @@ def run(out):
     assert source.count(empty)==1
     if (p/'tracks.json').is_file():
         t=json.loads((p/'tracks.json').read_text(encoding='utf-8'))
-        assert all(re.fullmatch('[a-z0-9]{8}',c) and r in REGIONS for c,r in t['codes'].items()) and len(t['key'])>=24
+        assert all(re.fullmatch('[a-z0-9]{8}',c) and (r in REGIONS or r in ('/order.html','/lang/companies-en.html')) for c,r in t['codes'].items()) and len(t['key'])>=24
         source=source.replace(empty,json.dumps({'codes':t['codes'],'key':hashlib.sha256(t['key'].encode()).hexdigest()}))
     else: assert not os.environ.get('REQUIRE_LAMSA_OFFERS'),'Missing tracks.json'
     worker.write_text(source.replace('/*__OFFERS__*/{}',json.dumps(config,ensure_ascii=False)),encoding='utf-8')

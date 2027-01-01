@@ -178,6 +178,7 @@ en:'The price depends on what you need, and you will know it before committing t
 zh:'价格取决于您的需求，在任何承诺之前您都会先知道费用。请通过申请表或 WhatsApp 告诉我们您的产品和需要。',
 tr:'Fiyat ihtiyacınıza göre değişir ve herhangi bir taahhütten önce öğrenirsiniz. Ne sattığınızı ve neye ihtiyacınız olduğunu formdan veya WhatsApp’tan yazın.',
 es:'El precio depende de lo que necesites y lo sabrás antes de comprometerte. Cuéntanos qué vendes y qué necesitas en el formulario o por WhatsApp.'};
+/*__OFFER_ENGINE__*/
 async function assistant(db,env,body,ip){
   if((await get(db,'assistant'))==='off')return J({error:'off'},403);
   const lang=['ar','en','zh','tr','es'].includes(body.lang)?body.lang:'ar';
@@ -189,9 +190,11 @@ async function assistant(db,env,body,ip){
   if(mine.n>=20||all.n>=300)return J({error:'rate'},429);
   await db.prepare('DELETE FROM chats WHERE at<?').bind(now-864e5).run();
   await db.prepare('INSERT INTO chats(ip,at) VALUES(?,?)').bind(ip,now).run();
+  const qlang=/[\u0600-\u06ff]/.test(q.content)?'ar':/[\u4e00-\u9fff]/.test(q.content)?'zh':lang;
+  const offer=offerReply(body,msgs,qlang);
+  if(offer)return J({reply:offer});
   const plans=(await items(db,'plan')).filter(p=>p.visible);
   const info=[(await get(db,'info'))||'',plans.length?'الباقات المعلنة:\n'+plans.map(p=>`${p.name.ar}: ${price(p,'ar')}. ${p.features.ar||''}`).join('\n'):''].filter(Boolean).join('\n');
-  const qlang=/[\u0600-\u06ff]/.test(q.content)?'ar':/[\u4e00-\u9fff]/.test(q.content)?'zh':lang;
   const priceA=(await db.prepare('SELECT v FROM texts WHERE k=?').bind('u.price.'+qlang+'.0').first())?.v||PRICE_A[qlang];
   if(PRICE_Q.test(q.content)&&!MONEY.test(info))return J({reply:priceA});
   if(!env.AI)return J({error:'ai'},503);
@@ -526,6 +529,16 @@ async function page(req,env,u){
 export default{async fetch(req,env,ctx){
   const u=new URL(req.url);
   if(u.pathname.startsWith('/api/')){try{return await api(req,env,u.pathname.slice(5),ctx)}catch(e){console.log(e.stack);return J({error:'server'},500)}}
+  if(u.pathname.startsWith('/offer-')){
+    const match=/^\/offer-([0-9a-f]{32})(\.pdf|\.html|\/)?$/.exec(u.pathname);
+    const h={'x-robots-tag':'noindex, nofollow, noarchive, nosnippet','referrer-policy':'same-origin','cache-control':'private, no-store','x-content-type-options':'nosniff','x-frame-options':'DENY','content-security-policy':"base-uri 'self'; object-src 'none'; frame-ancestors 'none'"};
+    if(!match||!Object.values(OFFERS).some(d=>d.key===match[1]))return new Response('Not found',{status:404,headers:h});
+    if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405,headers:{...h,allow:'GET, HEAD'}});
+    if(match[2]==='/'||match[2]==='.html')return new Response(null,{status:308,headers:{...h,location:'/offer-'+match[1]}});
+    const r=await env.ASSETS.fetch(req);const headers=new Headers(r.headers);
+    for(const [k,v] of Object.entries(h))headers.set(k,v);
+    return new Response(r.body,{status:r.status,headers});
+  }
   const r=await page(req,env,u);
   if(u.pathname.startsWith('/admin')){const h=new Headers(r.headers);h.set('x-frame-options','DENY');h.set('x-robots-tag','noindex, nofollow');h.set('referrer-policy','no-referrer');
     h.set('content-security-policy',"default-src 'self'; img-src 'self' https://i.ytimg.com; style-src 'self'; script-src 'self'; frame-ancestors 'none'");return new Response(r.body,{status:r.status,headers:h});}

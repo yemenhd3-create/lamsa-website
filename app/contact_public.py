@@ -45,6 +45,14 @@ def reword(h,lang):
     for old,new in sorted(fixes.items(),key=lambda x:-len(x[0])):h=h.replace(old,new)
     return h
 
+# Honest notice for the private follow-up links (see /r/ in the worker).
+LINKS={
+ 'ar':('ملفات تعريف ارتباط','استثناء واحد: قد ترسل لمسة إلى مؤسسة رابطاً خاصاً بها، يسجل وقت فتحه وبلد الاتصال لنعرف أن العرض فُتح، دون حفظ عنوان IP.'),
+ 'en':('cookies','One exception: Lamsa may send an organisation its own link, which records when it was opened and the country of the connection, so we know the offer was opened. No IP address is stored.'),
+ 'zh':('Cookie','唯一例外：Lamsa 可能向某个机构发送专属链接，该链接会记录打开时间和连接所在国家，以便我们知道报价已被打开，不保存 IP 地址。'),
+ 'tr':('çerez','Tek istisna: Lamsa bir kuruma özel bir bağlantı gönderebilir; bu bağlantı, teklifin açıldığını bilmemiz için açılma zamanını ve bağlantının ülkesini kaydeder. IP adresi saklanmaz.'),
+ 'es':('cookies','Una excepción: Lamsa puede enviar a una organización un enlace propio, que registra cuándo se abre y el país de la conexión, para saber que la oferta se abrió. No se guarda la dirección IP.')}
+
 def run(out):
     out=Path(out)
     for p in out.rglob('*.html'):
@@ -77,6 +85,11 @@ def run(out):
         # Contact details list: the former WhatsApp row now names the email route.
         h=re.sub(r'<dt[^>]*>(?:واتساب|WhatsApp)</dt><dd>.*?</dd>',lambda _:f'<dt>{LABELS[lang][3]}</dt><dd><a class="more" href="mailto:{EMAIL}" dir="ltr">{EMAIL}</a></dd>',h,flags=re.S)
         h=reword(h,lang)
+        if p.stem=='privacy' or p.stem.startswith('privacy-'):
+            mark,note=LINKS[lang]
+            m=next((m for m in re.finditer(r'<p\b[^>]*>.*?</p>',h,re.S) if mark in m[0]),None)
+            assert m,'privacy notice anchor: '+str(p)
+            h=h[:m.end()]+f'<p>{note}</p>'+h[m.end():]
         p.write_text(h,encoding='utf-8')
     css=out/'site.css'
     css.write_text(css.read_text(encoding='utf-8')+'''\n.contact-pair{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:100%;vertical-align:middle}.contact-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 14px;border:1px solid #7a511d;border-radius:12px;background:#7a511d;color:#fff7eb!important;text-decoration:none;font-size:.9rem;font-weight:750;text-align:center;line-height:1.25}.contact-action:hover{background:#4e3419;border-color:#4e3419}.contact-action:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.contact-action svg{width:18px;height:18px;flex:none}.hero .contact-pair{flex:0 1 auto}.offer-hero .contact-pair{margin-block:12px;display:grid;width:max-content}.offer-view .contact-action{font-size:.91rem}@media(max-width:480px){.contact-action{padding-inline:9px;gap:5px}.contact-action svg{width:16px;height:16px}}\n''',encoding='utf-8')

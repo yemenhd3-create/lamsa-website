@@ -1,3 +1,4 @@
+import hashlib
 """Build link-only sales pages from an explicitly supplied private offer directory."""
 from pathlib import Path
 import json, os, re, shutil
@@ -96,5 +97,12 @@ def run(out):
         (out/f'offer-{d["key"]}.html').write_text(render(region,d,terms,pdf.is_file()),encoding='utf-8')
         if pdf.is_file():shutil.copyfile(pdf,out/f'offer-{d["key"]}.pdf')
         config[region]={**d,'payment':PAYMENT[region]}
+    empty='/*__TRACKS__*/{"codes":{},"key":""}'
+    assert source.count(empty)==1
+    if (p/'tracks.json').is_file():
+        t=json.loads((p/'tracks.json').read_text(encoding='utf-8'))
+        assert all(re.fullmatch('[a-z0-9]{8}',c) and r in REGIONS for c,r in t['codes'].items()) and len(t['key'])>=24
+        source=source.replace(empty,json.dumps({'codes':t['codes'],'key':hashlib.sha256(t['key'].encode()).hexdigest()}))
+    else: assert not os.environ.get('REQUIRE_LAMSA_OFFERS'),'Missing tracks.json'
     worker.write_text(source.replace('/*__OFFERS__*/{}',json.dumps(config,ensure_ascii=False)),encoding='utf-8')
     shutil.copyfile('app/offers.css',out/'offers.css')

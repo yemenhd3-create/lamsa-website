@@ -1,6 +1,7 @@
 // Lamsa: static site + orders + manager panel. Cloudflare Pages advanced mode, D1 binding "DB".
 const J=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...h}});
 const SCHEMA=[
+`CREATE TABLE IF NOT EXISTS opens(id INTEGER PRIMARY KEY AUTOINCREMENT,code TEXT,at INTEGER,auto INTEGER,country TEXT)`,
 `CREATE TABLE IF NOT EXISTS audios(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,data TEXT,ai INTEGER DEFAULT 0,hidden INTEGER DEFAULT 0,v INTEGER DEFAULT 0)`,
 `CREATE TABLE IF NOT EXISTS banners(id INTEGER PRIMARY KEY AUTOINCREMENT,data TEXT,link TEXT)`,
 `CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,name TEXT,phone TEXT,business TEXT,service TEXT,details TEXT,status TEXT DEFAULT 'new',note TEXT DEFAULT '',price REAL DEFAULT 0,paid REAL DEFAULT 0,currency TEXT DEFAULT 'YER',ip TEXT)`,
@@ -326,10 +327,34 @@ const BANNER=/^data:(image\/(?:webp|jpeg|png));base64,([A-Za-z0-9+\/]+={0,2})$/;
 const PRIVATE_CONTACT=/(?:wa[.]me(?:\/|%2f)|(?:api[.]|web[.])?whatsapp[.]com\/send|whatsapp:\/\/send|(?:\+|%2b|00)?967[ .()\-]*7(?:[ .()\-]*[0-9]){8})/i;
 const SOCIALS=['facebook','instagram','x','tiktok','youtube','email'];
 const socialOf=async db=>{try{return JSON.parse((await get(db,'social'))||'{}')}catch{return{}}};
+// Private follow-up links: /r/<code> opens one regional offer and notes when. No IP or browser string is kept.
+const TRACKS=/*__TRACKS__*/{"codes":{},"key":""};
+const ROBOT=/bot|crawl|spider|scan|preview|proofpoint|mimecast|barracuda|safelinks|imageproxy|facebookexternalhit|whatsapp|curl|wget|python|headless/i;
+async function track(req,env,u){
+  const h={'cache-control':'no-store','x-robots-tag':'noindex, nofollow','referrer-policy':'no-referrer'};
+  const code=(/^\/r\/([a-z0-9]{8})\/?$/.exec(u.pathname)||[])[1];
+  if(!code||!Object.hasOwn(TRACKS.codes,code)||!OFFERS[TRACKS.codes[code]])return new Response('Not found',{status:404,headers:h});
+  if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405,headers:{...h,allow:'GET, HEAD'}});
+  if(req.method==='GET'&&env.DB){try{
+    await init(env.DB);
+    const ua=req.headers.get('user-agent')||'',auto=!ua||ROBOT.test(ua)||!req.headers.get('accept-language')?1:0,now=Date.now();
+    // one row per code per minute and at most 300 per code, so repeated requests cannot fill the database
+    await env.DB.prepare('INSERT INTO opens(code,at,auto,country) SELECT ?1,?2,?3,?4 WHERE NOT EXISTS(SELECT 1 FROM opens WHERE code=?1 AND auto=?3 AND at>?5) AND (SELECT COUNT(*) FROM opens WHERE code=?1)<300')
+      .bind(code,now,auto,String(req.cf?.country||'').slice(0,2),now-60000).run();
+  }catch(e){console.log('track',e.message)}}
+  return new Response(null,{status:302,headers:{...h,location:'/offer-'+OFFERS[TRACKS.codes[code]].key}});
+}
 async function api(req,env,path,ctx){
   const db=env.DB;if(!db)return J({error:'db'},503);
   await init(db);
   const m=req.method;let body={};
+  if(path==='r-log'&&m==='GET'){
+    const k=new URL(req.url).searchParams.get('k')||'';
+    const d=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(!TRACKS.key||d!==TRACKS.key)return J({error:'not found'},404);
+    const rows=(await db.prepare('SELECT id,code,at,auto,country FROM opens ORDER BY id DESC LIMIT 500').all()).results;
+    return J({opens:rows.map(r=>({...r,at:new Date(r.at).toISOString()}))});
+  }
   if(m!=='GET'){
     const o=req.headers.get('origin');if(o!==new URL(req.url).origin)return J({error:'origin'},403);
     // banner pictures are the one big upload, and only for the signed-in manager
@@ -538,6 +563,7 @@ async function page(req,env,u){
 export default{async fetch(req,env,ctx){
   const u=new URL(req.url);
   if(u.pathname.startsWith('/api/')){try{return await api(req,env,u.pathname.slice(5),ctx)}catch(e){console.log(e.stack);return J({error:'server'},500)}}
+  if(u.pathname.startsWith('/r/'))return track(req,env,u);
   if(u.pathname.startsWith('/offer-')){
     const match=/^\/offer-([0-9a-f]{32})(\.pdf|\.html|\/)?$/.exec(u.pathname);
     const h={'x-robots-tag':'noindex, nofollow, noarchive, nosnippet','referrer-policy':'same-origin','cache-control':'private, no-store','x-content-type-options':'nosniff','x-frame-options':'DENY','content-security-policy':"base-uri 'self'; object-src 'none'; frame-ancestors 'none'"};

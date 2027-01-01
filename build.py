@@ -162,3 +162,8 @@ for _p in glob.glob(out+'/**/*.html',recursive=True):
         _h,_n=re.subn(r'<section class="vision"',lambda m:_s+m[0],_h,count=1); _home+=_n
     open(_p,'w').write(_h)
 print('channel: footers',_foot,'home cards',_home)
+
+# Optional, private build inputs. Never fall back to publishing regional files from the repo.
+import offers
+assert not os.environ.get('REQUIRE_LAMSA_OFFERS') or os.environ.get('LAMSA_OFFERS_DIR'), 'Missing regional offer inputs'
+offers.run(out)

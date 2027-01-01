@@ -12,10 +12,17 @@
 <label id="codewrap" hidden>رمز الإعداد<input id="code" type="password" autocomplete="off"></label>
 <button class="go" id="authGo">دخول</button></form>
 <div id="panel" hidden>
-<nav class="tabs"><button type="button" data-t="orders" aria-pressed="true">الطلبات</button><button type="button" data-t="works" aria-pressed="false">الأعمال</button><button type="button" data-t="texts" aria-pressed="false">النصوص</button><button type="button" data-t="plans" aria-pressed="false">الباقات والدفع</button><button type="button" data-t="cust" aria-pressed="false">العملاء</button><button type="button" data-t="set" aria-pressed="false">الإعدادات</button></nav>
+<nav class="tabs"><button type="button" data-t="orders" aria-pressed="true">الطلبات</button><button type="button" data-t="orgs" aria-pressed="false">المؤسسات</button><button type="button" data-t="works" aria-pressed="false">الأعمال</button><button type="button" data-t="texts" aria-pressed="false">النصوص</button><button type="button" data-t="plans" aria-pressed="false">الباقات والدفع</button><button type="button" data-t="cust" aria-pressed="false">العملاء</button><button type="button" data-t="set" aria-pressed="false">الإعدادات</button></nav>
 <section id="t-orders"><div id="stats" class="stats"></div>
 <div class="row"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="doing">قيد العمل</option><option value="done">منجز</option><option value="cancel">ملغي</option></select><button type="button" id="reload" class="mini">تحديث</button><button type="button" id="csv" class="mini">تنزيل CSV</button></div>
 <div id="orders"></div></section>
+<section id="t-orgs" hidden>
+<p class="meta">للشركات والمؤسسات: من راسلنا من الموقع، ومن نراسله. اللوحة تسجّل فقط، ولا ترسل أي رسالة بنفسها.</p>
+<div id="oStats" class="stats"></div><p id="oBy" class="meta"></p>
+<div class="row"><select id="oStatus"></select><select id="oCountry"></select><input id="oFind" type="search" placeholder="ابحث بالاسم أو البريد أو الرقم"></div>
+<div class="row"><button type="button" id="oAdd" class="go">أضف جهة</button><button type="button" id="oReload" class="mini">تحديث</button><button type="button" id="oCsv" class="mini">تنزيل CSV</button></div>
+<div id="oNew"></div><div id="oList"></div>
+<div class="row"><button type="button" id="oPrev" class="mini">السابق</button><span id="oPage" class="meta"></span><button type="button" id="oNext" class="mini">التالي</button></div></section>
 <section id="t-works" hidden>
 <form id="addWork" class="box"><h3>أضف عملاً من يوتيوب</h3>
 <label>رابط الفيديو<input name="url" type="url" required dir="ltr"></label>
@@ -55,4 +62,4 @@
 <form id="passF" class="box"><h3>تغيير كلمة السر</h3><input type="text" name="username" value="marwan" autocomplete="username" hidden><label>الحالية<input name="current" type="password" autocomplete="current-password" required></label><label>الجديدة (10 أحرف على الأقل)<input name="next" type="password" autocomplete="new-password" required minlength="10"></label><button class="go">غيّر</button></form>
 </section>
 </div>
-</main><script src="/admin.js"></script></body></html>
+</main><script src="/admin.js"></script><script src="/crm.js"></script></body></html>

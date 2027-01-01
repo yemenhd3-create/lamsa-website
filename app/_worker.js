@@ -14,7 +14,13 @@ const SCHEMA=[
 `CREATE TABLE IF NOT EXISTS texts(k TEXT PRIMARY KEY,v TEXT)`,
 `CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT,kind TEXT,data TEXT)`,
 `CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,name TEXT,phone TEXT UNIQUE,pass TEXT)`,
-`CREATE TABLE IF NOT EXISTS csessions(h TEXT PRIMARY KEY,cid INTEGER,expires INTEGER)`];
+`CREATE TABLE IF NOT EXISTS csessions(h TEXT PRIMARY KEY,cid INTEGER,expires INTEGER)`,
+// companies and institutions: those who ask through the site and those we plan to contact, with their message log
+`CREATE TABLE IF NOT EXISTS orgs(id INTEGER PRIMARY KEY AUTOINCREMENT,created INTEGER,updated INTEGER,name TEXT,kind TEXT DEFAULT '',country TEXT DEFAULT '',contact TEXT DEFAULT '',email TEXT DEFAULT '',phone TEXT DEFAULT '',website TEXT DEFAULT '',source TEXT DEFAULT 'outreach',status TEXT DEFAULT 'candidate',idea TEXT DEFAULT '',draft TEXT DEFAULT '',next TEXT DEFAULT '',ip TEXT)`,
+`CREATE INDEX IF NOT EXISTS orgs_status ON orgs(status,updated)`,
+`CREATE INDEX IF NOT EXISTS orgs_ip ON orgs(ip,created)`,
+`CREATE TABLE IF NOT EXISTS orglog(id INTEGER PRIMARY KEY AUTOINCREMENT,org INTEGER,at INTEGER,dir TEXT,channel TEXT,text TEXT)`,
+`CREATE INDEX IF NOT EXISTS orglog_org ON orglog(org,id)`];
 const VOICES=[['صوت مروان','/media/w-lamsa-ad.mp3',0],['صوت رجل','/media/w-ai-male.mp3',1],['صوت امرأة','/media/w-ai-female.mp3',1]];
 const AUDIO=/^data:(audio\/[\w.+-]{1,30});base64,([A-Za-z0-9+\/]+={0,2})$/;
 async function audio(db,req,id){
@@ -208,6 +214,87 @@ ${FACTS}${info?'\n\nمعلومات إضافية من المدير:\n'+info:''}`;
   return J({error:'ai'},503);
 }
 
+// Companies and institutions (the manager's follow-up book). Nothing here sends a message to anyone.
+const OKIND=['company','institution','ngo','university','health','shop','other'];
+const OCOUNTRY=['YE','SA','AE','OM','QA','KW','BH','CN','other'];
+const OSTATUS=['new','candidate','ready','approved','sent','replied','talks','won','lost','stop'];
+const OFIELDS={name:150,contact:80,email:120,phone:30,website:200,idea:1500,draft:3000};
+const EMAIL=/^[^\s@<>"'?&,;]+@[^\s@<>"'?&,;]+\.[a-z]{2,}$/i;
+const pickIn=(list,v,d)=>list.includes(v)?v:d;
+async function orgRequest(db,req,body,ip,ctx){
+  if(body.website_url)return J({ok:true});
+  const name=clean(body.name,150),contact=clean(body.contact,80),email=clean(body.email,120),phone=clean(body.phone,30),need=clean(body.need,1500);
+  const digits=phone.replace(/[^0-9٠-٩]/g,'').length;
+  if(name.length<2||contact.length<2||need.length<5||(!email&&!phone)||(email&&!EMAIL.test(email))||(phone&&digits<7))return J({error:'fields'},400);
+  const now=Date.now();
+  const mine=await db.prepare('SELECT COUNT(*) n FROM orgs WHERE ip=? AND created>?').bind(ip,now-36e5).first();
+  const day=await db.prepare("SELECT COUNT(*) n FROM orgs WHERE source='site' AND created>?").bind(now-864e5).first();
+  if(mine.n>=4||day.n>=300)return J({error:'rate'},429);
+  const r=await db.prepare("INSERT INTO orgs(created,updated,name,kind,country,contact,email,phone,source,status,ip) VALUES(?,?,?,?,?,?,?,?,'site','new',?)")
+    .bind(now,now,name,pickIn(OKIND,body.kind,'other'),pickIn(OCOUNTRY,body.country,'other'),contact,email,phone,ip).run();
+  const id=r.meta.last_row_id;
+  const lang=pickIn(LANGS,body.lang,'ar');
+  await db.prepare("INSERT INTO orglog(org,at,dir,channel,text) VALUES(?,?,'in','site',?)").bind(id,now,need+(lang==='ar'?'':'\n(لغة العميل: '+lang+')')).run();
+  const n=notify(db,new URL(req.url).origin).catch(()=>{});if(ctx?.waitUntil)ctx.waitUntil(n);
+  return J({ok:true,ref:'LM-'+String(1000+id),at:now});
+}
+const OCOLS='id,created,updated,name,kind,country,contact,email,phone,website,source,status,idea,draft,next';
+async function orgsAdmin(db,req,path,m,body){
+  const q=new URL(req.url).searchParams,now=Date.now();
+  if(path==='admin/orgs'&&m==='GET'){
+    const where=[],args=[];
+    const st=q.get('status'),co=q.get('country'),find=clean(q.get('q'),60),today=clean(q.get('today'),10);
+    if(st==='due'){where.push("next<>'' AND next<=? AND status NOT IN('won','lost','stop')");args.push(today)}
+    else if(OSTATUS.includes(st)){where.push('status=?');args.push(st)}
+    if(OCOUNTRY.includes(co)){where.push('country=?');args.push(co)}
+    if(find){const like='%'+find.replace(/[\\%_]/g,'\\$&')+'%';where.push("(name LIKE ? ESCAPE '\\' OR contact LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')");args.push(like,like,like,like)}
+    const w=where.length?' WHERE '+where.join(' AND '):'';
+    const total=(await db.prepare('SELECT COUNT(*) n FROM orgs'+w).bind(...args).first()).n;
+    const page=Math.max(0,Math.floor(Number(q.get('page'))||0));
+    const orgs=(await db.prepare('SELECT '+OCOLS+' FROM orgs'+w+' ORDER BY updated DESC,id DESC LIMIT 30 OFFSET ?').bind(...args,page*30).all()).results;
+    const group=async c=>Object.fromEntries((await db.prepare(`SELECT ${c} k,COUNT(*) n FROM orgs GROUP BY ${c}`).all()).results.map(r=>[r.k,r.n]));
+    const one=async(sql,...a)=>(await db.prepare(sql).bind(...a).first()).n;
+    const stats={status:await group('status'),country:await group('country'),source:await group('source'),
+      due:await one("SELECT COUNT(*) n FROM orgs WHERE next<>'' AND next<=? AND status NOT IN('won','lost','stop')",today),
+      contacted:await one("SELECT COUNT(DISTINCT org) n FROM orglog WHERE dir='out'"),
+      answered:await one("SELECT COUNT(DISTINCT i.org) n FROM orglog i JOIN orgs o ON o.id=i.org WHERE i.dir='in' AND o.source='outreach'"),
+      sentWeek:await one("SELECT COUNT(*) n FROM orglog WHERE dir='out' AND at>?",now-7*864e5),
+      newWeek:await one("SELECT COUNT(*) n FROM orgs WHERE source='site' AND created>?",now-7*864e5)};
+    return J({orgs,total,page,stats});
+  }
+  if(path==='admin/orgs'&&m==='POST'){
+    const id=Number(body.id)||0,v={};
+    for(const[k,n]of Object.entries(OFIELDS))if(k in body)v[k]=clean(body[k],n);
+    if('kind'in body)v.kind=pickIn(OKIND,body.kind,'other');
+    if('country'in body)v.country=pickIn(OCOUNTRY,body.country,'other');
+    if('status'in body)v.status=pickIn(OSTATUS,body.status,'candidate');
+    if('next'in body)v.next=/^\d{4}-\d\d-\d\d$/.test(body.next)?body.next:'';
+    if((!id||'name'in v)&&!(v.name?.length>=2))return J({error:'fields'},400);
+    if(v.email&&!EMAIL.test(v.email))return J({error:'fields'},400);
+    const keys=Object.keys(v);
+    if(id){if(!keys.length)return J({error:'fields'},400);
+      await db.prepare(`UPDATE orgs SET ${keys.map(k=>k+'=?').join(',')},updated=? WHERE id=?`).bind(...keys.map(k=>v[k]),now,id).run();return J({ok:true,id});}
+    const r=await db.prepare(`INSERT INTO orgs(${keys.join(',')},created,updated) VALUES(${keys.map(()=>'?').join(',')},?,?)`).bind(...keys.map(k=>v[k]),now,now).run();
+    return J({ok:true,id:r.meta.last_row_id});
+  }
+  if(path==='admin/orgs'&&m==='DELETE'){const id=Number(body.id);await db.batch([db.prepare('DELETE FROM orglog WHERE org=?').bind(id),db.prepare('DELETE FROM orgs WHERE id=?').bind(id)]);return J({ok:true});}
+  if(path==='admin/orglog'&&m==='GET')return J({log:(await db.prepare('SELECT at,dir,channel,text FROM orglog WHERE org=? ORDER BY id DESC LIMIT 100').bind(Number(q.get('org'))||0).all()).results});
+  if(path==='admin/orglog'&&m==='POST'){
+    const id=Number(body.org),dir=pickIn(['out','in','note'],body.dir,'note'),text=clean(body.text,3000);
+    const o=await db.prepare('SELECT status FROM orgs WHERE id=?').bind(id).first();
+    if(!o||!text)return J({error:'fields'},400);
+    // recording a message moves the organisation along; the manager can still set any status by hand
+    let s=o.status;
+    if(dir==='out'&&['candidate','ready','approved','new'].includes(s))s='sent';
+    if(dir==='in'&&s==='sent')s='replied';
+    await db.batch([db.prepare('INSERT INTO orglog(org,at,dir,channel,text) VALUES(?,?,?,?,?)').bind(id,now,dir,pickIn(['email','whatsapp','visit','phone','site','other'],body.channel,'other'),text),
+      db.prepare('UPDATE orgs SET status=?,updated=? WHERE id=?').bind(s,now,id)]);
+    return J({ok:true,status:s});
+  }
+  if(path==='admin/orgs-export'&&m==='GET')return J({orgs:(await db.prepare('SELECT '+OCOLS+' FROM orgs ORDER BY id LIMIT 10000').all()).results});
+  return J({error:'not found'},404);
+}
+
 // New-order notification: Web Push with no payload, so no customer data leaves the database.
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const PUSH_HOSTS=/^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)$/;
@@ -238,7 +325,7 @@ async function api(req,env,path,ctx){
   if(m!=='GET'){
     const o=req.headers.get('origin');if(o!==new URL(req.url).origin)return J({error:'origin'},403);
     // banner pictures are the one big upload, and only for the signed-in manager
-    const big={'admin/banners':700000,'admin/audio':1500000}[path];
+    const big={'admin/banners':700000,'admin/audio':1500000,'admin/orgs':32000,'admin/orglog':32000}[path];
     const max=big&&(m==='POST'||m==='PATCH')&&await session(db,req)?big:8000;
     if(Number(req.headers.get('content-length')||0)>max)return J({error:'large'},413);
     const raw=await req.text();if(enc.encode(raw).length>max)return J({error:'large'},413);
@@ -273,6 +360,7 @@ async function api(req,env,path,ctx){
     const n=notify(db,new URL(req.url).origin).catch(()=>{});if(ctx?.waitUntil)ctx.waitUntil(n);
     return J({ok:true,id:r.meta.last_row_id});
   }
+  if(path==='b2b'&&m==='POST')return orgRequest(db,req,body,ip,ctx);
   if(path.startsWith('account/'))return account(db,req,path,m,body,ip);
   if(path==='chat'&&m==='POST')return assistant(db,env,body,ip);
   const hash=await get(db,'password');
@@ -304,6 +392,7 @@ async function api(req,env,path,ctx){
     if(!(await check(body.current)))return J({error:'wrong'},401);if(!strong(body.next))return J({error:'weak'},400);
     await save(body.next);await db.prepare('DELETE FROM sessions').run();return start(db);
   }
+  if(path.startsWith('admin/org'))return orgsAdmin(db,req,path,m,body);
   if(path==='admin/orders'){
     if(m==='GET')return J({orders:(await db.prepare('SELECT id,created,name,phone,business,service,details,status,note,price,paid,currency FROM orders ORDER BY id DESC LIMIT 500').all()).results});
     if(m==='PATCH'){

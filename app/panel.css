@@ -135,3 +135,12 @@ dialog.bot{overflow:visible}
 .stand[data-trick] .buddy{animation:none!important}
 
 canvas.act{position:fixed;left:0;top:0;z-index:1000;pointer-events:none}
+
+/* companies and institutions */
+.row input[type=search]{flex:1;min-width:180px}
+.order details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc2)}
+.olog{border-inline-start:3px solid var(--line);padding-inline-start:10px;margin:0 0 10px}
+.olog.out{border-color:var(--acc)}
+.olog p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.receipt{background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:16px;margin:12px 0}
+.receipt b{display:block;font-size:24px;letter-spacing:1px}

@@ -11,7 +11,7 @@ async function boot(){const s=await api('admin/state');setup=!s.setup;$('#auth')
 $('#auth').onsubmit=async e=>{e.preventDefault();say('');const p=$('#pw').value;if(setup&&p!==$('#pw2').value)return say('الكلمتان غير متطابقتين.');
  await api(setup?'admin/setup':'admin/login','POST',{password:p,...(setup&&{code:$('#code').value})});e.target.reset();boot()};
 $('#logout').onclick=async()=>{await api('admin/logout','POST',{});say('');$('#orders').textContent='';boot()};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','works','texts','plans','cust','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works'){loadWorks();loadAudio()}if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems();if(b.dataset.t==='cust')loadCust()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));['orders','orgs','works','texts','plans','cust','set'].forEach(t=>$('#t-'+t).hidden=t!==b.dataset.t);say('');if(b.dataset.t==='works'){loadWorks();loadAudio()}if(b.dataset.t==='set')loadSet();if(b.dataset.t==='texts')loadTexts();if(b.dataset.t==='plans')loadItems();if(b.dataset.t==='cust')loadCust()});
 async function loadOrders(){orders=(await api('admin/orders')).orders;draw()}
 const wa=p=>{let d=p.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g,'').replace(/^00/,'');if(d.length===9&&d[0]==='7')d='967'+d;return 'https://wa.me/'+d};
 function draw(){const f=$('#filter').value,st=$('#stats');st.textContent='';

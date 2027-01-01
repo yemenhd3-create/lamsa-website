@@ -87,7 +87,7 @@ export function start(){document.documentElement.classList.add("file-embed");
 
  window.closeMenus=()=>document.querySelectorAll('.menu[open]').forEach(m=>m.open=false);
  window.bind=()=>{
-  const link=(f,text)=>'https://wa.me/'+f.dataset.wa+'?text='+encodeURIComponent(text);
+  const link=(_f,text)=>'mailto:lamsa.ads.ye@gmail.com?body='+encodeURIComponent(text);
   const field=(k,v)=>v?k+': '+v:'';
   const lang=document.documentElement.lang;
   const sel=state[lang]??={};
@@ -99,7 +99,7 @@ export function start(){document.documentElement.classList.add("file-embed");
    if(!pick)return;
    const preview=pick.querySelector('.preview');
    if(sel.g||sel.n){preview.textContent=compose(pick);preview.classList.add('on');}
-   document.querySelectorAll('.pick-aware').forEach(a=>{
+   document.querySelectorAll('.pick-email').forEach(a=>{
     if(form?.contains(a)){
      const text=[form.dataset.hello,field(form.dataset.shop,value(form,'shop')),field(form.dataset.products,value(form,'goods')||sel.g),field(form.dataset.city,value(form,'city')),field(form.dataset.service,sel.n),value(form,'msg')].filter(Boolean).join('\n');
      a.href=link(form,text);

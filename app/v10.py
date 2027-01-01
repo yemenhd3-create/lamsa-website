@@ -56,7 +56,7 @@ def service_main(lang,slug):
       f'{T(lang,s["others"],tag="h3",cls="sgh")}{grid(lang,slug)}</section>\n')
 
 SOCIAL=[('facebook','Facebook','https://www.facebook.com/61552070271795'),
-        ('instagram','Instagram',''),('x','X',''),('tiktok','TikTok',''),('youtube','YouTube','https://www.youtube.com/channel/UCCo4e9QV91vd6UV74Gv-HIg'),('email','Email','')]
+        ('instagram','Instagram',''),('x','X',''),('tiktok','TikTok',''),('youtube','YouTube','https://www.youtube.com/channel/UCCo4e9QV91vd6UV74Gv-HIg'),('email','Email','mailto:lamsa.ads.ye@gmail.com')]
 def footer(h,lang):
     m=re.search(r'<footer class="foot2">.*?</footer>',h,re.S)
     if not m: return h

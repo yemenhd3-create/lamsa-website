@@ -3,7 +3,7 @@
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e[n]=v;else e.setAttribute(n,v)}e.append(...k.filter(x=>x!=null));return e};
 const ST={new:'طلب جديد من الموقع',candidate:'مرشحة للمراسلة',ready:'تنتظر موافقتك',approved:'وافقتَ، لم تُرسل',sent:'أُرسلت الرسالة',replied:'ردّوا',talks:'تفاوض',won:'اتفقنا',lost:'اعتذروا',stop:'لا تراسلهم'};
 const KIND={company:'شركة',institution:'مؤسسة',ngo:'منظمة',university:'جامعة أو معهد',health:'صحة',shop:'محل',other:'أخرى'};
-const CO={YE:'اليمن',SA:'السعودية',AE:'الإمارات',OM:'عُمان',QA:'قطر',KW:'الكويت',BH:'البحرين',CN:'الصين',other:'بلد آخر'};
+const CO={YE:'اليمن',SA:'السعودية',AE:'الإمارات',OM:'عُمان',QA:'قطر',KW:'الكويت',BH:'البحرين',TR:'تركيا',CN:'الصين',other:'بلد آخر'};
 const CH={email:'بريد',whatsapp:'واتساب',visit:'زيارة',phone:'اتصال',site:'الموقع',other:'أخرى'},DIR={out:'أرسلنا',in:'ردّوا / كتبوا',note:'ملاحظة'};
 let page=0,total=0,timer;
 const say=t=>{$('#msg').textContent=t||''};

@@ -192,6 +192,7 @@ async function assistant(db,env,body,ip){
   await db.prepare('DELETE FROM chats WHERE at<?').bind(now-864e5).run();
   await db.prepare('INSERT INTO chats(ip,at) VALUES(?,?)').bind(ip,now).run();
   const qlang=/[\u0600-\u06ff]/.test(q.content)?'ar':/[\u4e00-\u9fff]/.test(q.content)?'zh':lang;
+  if(NUMBER_Q.test(q.content))return J({reply:NUMBER_A[qlang]||NUMBER_A.ar});
   const offer=offerReply(body,msgs,qlang);
   if(offer)return J({reply:offer});
   const plans=(await items(db,'plan')).filter(p=>p.visible);
@@ -224,7 +225,7 @@ ${FACTS}${info?'\n\nمعلومات إضافية من المدير:\n'+info:''}`;
 
 // Companies and institutions (the manager's follow-up book). Nothing here sends a message to anyone.
 const OKIND=['company','institution','ngo','university','health','shop','other'];
-const OCOUNTRY=['YE','SA','AE','OM','QA','KW','BH','CN','other'];
+const OCOUNTRY=['YE','SA','AE','OM','QA','KW','BH','TR','CN','other'];
 const OSTATUS=['new','candidate','ready','approved','sent','replied','talks','won','lost','stop'];
 const OFIELDS={name:150,contact:80,email:120,phone:30,website:200,idea:1500,draft:3000};
 const EMAIL=/^[^\s@<>"'?&,;]+@[^\s@<>"'?&,;]+\.[a-z]{2,}$/i;
@@ -348,6 +349,9 @@ async function track(req,env,u){
   }catch(e){console.log('track',e.message)}}
   return new Response(null,{status:302,headers:{...h,location}});
 }
+// Someone asking for a number to reach the agency gets the two official routes, never a number.
+const NUMBER_Q=/(رقم(كم|ك)?\s*(ال)?(واتس|هاتف|جوال|تلفون|تليفون|موبايل)|رقم(كم|ك)(?![\u0621-\u064a])|your (whatsapp|phone|mobile)( number)?\b|(phone|whatsapp) number (of|for) (you|lamsa))/i;
+const NUMBER_A={ar:'للتواصل مع لمسة: نموذج «اطلب خدمة» في الموقع، أو البريد lamsa.ads.ye@gmail.com.',en:'To reach Lamsa, use the request form on this site or email lamsa.ads.ye@gmail.com.',zh:'联系 Lamsa：请使用网站上的需求表单，或发送邮件至 lamsa.ads.ye@gmail.com。',tr:'Lamsa’ya ulaşmak için sitedeki talep formunu kullanın veya lamsa.ads.ye@gmail.com adresine yazın.',es:'Para contactar con Lamsa, use el formulario del sitio o escriba a lamsa.ads.ye@gmail.com.'};
 async function api(req,env,path,ctx){
   const db=env.DB;if(!db)return J({error:'db'},503);
   await init(db);

@@ -7,7 +7,11 @@ const[open,title,close,hello,chips,ph,send,order,wa,note,fail,rate]=L[lang].map(
 const b=el('button','botbtn');b.type='button';b.setAttribute('aria-label',open);
 // the boy stands whole: on the bottom bar on phones, in the corner on wide screens. A few still poses;
 // a quick fade between them. There is one element for him: it moves between the bar and the chat window
-const POSE=n=>'/media/buddy-'+n+'.webp';for(const n of['welcome','happy','thinking'])new Image().src=POSE(n);
+const POSE=n=>'/media/buddy-'+n+'.webp';// weak connection or data saver: he stands still and no animation drawings are downloaded
+const light=!!navigator.connection&&(navigator.connection.saveData||/2g|3g/.test(navigator.connection.effectiveType||''));
+// extra drawings wait until the page itself has arrived
+const later=fn=>{if(light)return;const go=()=>setTimeout(fn,3000);document.readyState==='complete'?go():addEventListener('load',go)};
+new Image().src=POSE('welcome');later(()=>{for(const n of['happy','thinking'])new Image().src=POSE(n)});
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOOD={ar:['متصل، جاهز لخدمتك','أهلاً! عندك سؤال؟','يفكّر...','تفضّل، هذا الرد'],en:['Online, ready to help','Hi! Any question?','Thinking...','Here you go'],zh:['在线，随时为您服务','您好！有问题吗？','思考中…','回复好了'],tr:['Çevrim içi, hazır','Merhaba! Sorunuz?','Düşünüyor...','İşte cevabınız'],es:['En línea, para ayudarle','¡Hola! ¿Alguna duda?','Pensando...','Aquí tiene']}[lang];
 const boy=el('span','stand'),pic=el('img','buddy'),slot=el('span','slot'),lbl=el('span','lbl'),sub=el('small'),mood=el('small');pic.alt='';pic.draggable=false;boy.append(pic);slot.append(boy);
@@ -18,7 +22,7 @@ let timer,swap,step=0,now='';
 const put=(n,m)=>{pic.src=POSE(n);boy.dataset.pose=n;boy.classList.remove('duck');sub.textContent=mood.textContent=MOOD[m]};
 const show=(n,m)=>{clearTimeout(swap);if(n===now)return void(sub.textContent=mood.textContent=MOOD[m]);const first=!now;now=n;if(first||still)return put(n,m);boy.classList.add('duck');swap=setTimeout(()=>put(n,m),140)};
 // at rest he stands, and every few seconds performs. The big acts are in mascot.js
-const SHOW=['superflip','wave','magic','tornado','breakdance','birds'],NS='http://www.w3.org/2000/svg';if(!still){for(const n of['wave-body','wave-hand'])new Image().src=POSE(n);setTimeout(()=>window.LamsaActs?.load('superflip'),300)}
+const SHOW=['superflip','wave','magic','tornado','breakdance','birds'],NS='http://www.w3.org/2000/svg';if(!still)later(()=>{for(const n of['wave-body','wave-hand'])new Image().src=POSE(n);window.LamsaActs?.load('superflip')});
 let turn=0,fx=null,moves=[];
 const stop=()=>{for(const a of moves)a.cancel();moves=[];if(fx)fx.remove();fx=null;pic.style.visibility='';delete boy.dataset.trick};
 const run=(e,frames,opt)=>moves.push(e.animate(frames,opt));
@@ -47,11 +51,11 @@ run(pic,[0,-5,5,-5,5,0].map(r=>({transform:`rotate(${r}deg)`})),{duration:T*3,ea
 const A=window.LamsaActs;let act_=null,asleep=false,idle;
 const host=()=>boy.closest('dialog')||document.body;
 const target=()=>document.querySelector('.dock .wa');
-const perform_=name=>{act_=A.play(name,{pic,host:host(),target:name==='point'?target():null,shake:document.querySelector('.dock')});return act_.done};
+const perform_=name=>{if(!A)return Promise.resolve(false);act_=A.play(name,{pic,host:host(),target:name==='point'?target():null,shake:document.querySelector('.dock')});return act_.done};
 const quit=()=>{if(act_){act_.stop();act_=null}};
 const calm=()=>{clearTimeout(timer);stop();quit()};
 const rest=()=>{calm();asleep=false;show('welcome',step%2);if(still)return;timer=setTimeout(perform,step++?4500:1600)};
-const busyNow=()=>document.hidden||!pic.offsetHeight||document.querySelector('dialog[open]:not(.bot)');
+const busyNow=()=>light||document.hidden||!pic.offsetHeight||document.querySelector('dialog[open]:not(.bot)');
 const perform=()=>{if(busyNow())return void(timer=setTimeout(perform,2000));
 // over the open chat only the tricks that stay on top of the window
 const list=host()===document.body?SHOW:['wave','breakdance','birds','tornado'];const name=list[turn++%list.length];show('welcome',1);

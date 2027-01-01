@@ -1,0 +1,146 @@
+[hidden]{display:none!important}
+.adm{padding-bottom:40px}
+.ahead{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ahead b{margin-inline-end:auto}
+.awrap{max-width:760px;margin:0 auto;padding:16px}
+.box,.order{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 16px}
+.box h2{margin:0;font-size:24px}
+.adm label,.ofrm label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.adm input,.adm select,.adm textarea,.ofrm input,.ofrm select,.ofrm textarea{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.go{min-height:48px;padding:8px 22px;border:0;border-radius:999px;background:var(--acc);color:var(--on);font:inherit;font-weight:700;cursor:pointer}
+.mini{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.danger{color:#ff9d8a}
+#msg:not(:empty){background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:8px 12px;margin-bottom:12px;position:sticky;top:8px;z-index:2}
+.tabs,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.row select{width:auto}
+.tabs button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.order .meta{font-size:13px;color:var(--muted)}
+.order .det{white-space:pre-wrap;overflow-wrap:anywhere}
+.order h3{overflow-wrap:anywhere}
+.order.s-new{border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.walink,.wlist a{color:var(--acc2)}
+.wlist article{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.wlist img{width:92px;height:52px;object-fit:cover;border-radius:8px}
+.wlist div{display:grid;flex:1;min-width:0;font-size:14px}
+.wlist .off{opacity:.55}
+.ofrm{display:grid;gap:14px;max-width:560px}
+.ofrm .hp{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+.ofrm{position:relative}
+.ahead img{width:105px;height:auto;flex:none}
+.notice{background:var(--acc);color:var(--on);text-align:center;font-weight:700;padding:8px 14px;font-size:15px}
+.olink{margin-top:18px;display:flex;justify-content:center}
+.olink a{text-decoration:none;display:inline-flex;align-items:center}
+.adm label.chk{display:flex;align-items:center;gap:10px}.adm .chk input{width:22px;min-height:22px}
+.botbtn{display:flex;align-items:center;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+body>.botbtn{position:fixed;inset-inline-end:18px;bottom:18px;z-index:40;flex-direction:column;gap:4px}
+body>.botbtn .lbl{padding:3px 12px;border-radius:999px;border:1px solid var(--acc);background:var(--card);text-align:center}
+body>.botbtn small{display:none}
+.botbtn .lbl{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.botbtn .lbl b{font-size:15px;white-space:nowrap}
+.botbtn .lbl small{font-size:11px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* the boy stands full size, whole body, no frame */
+.stand{position:relative;flex:0 0 auto;display:block;width:96px;height:130px}
+.stand .buddy{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;translate:-50% 0;transform-origin:50% 100%;transition:opacity .14s}
+.stand.duck .buddy{opacity:.25}
+.slot{display:block;flex:0 0 auto;position:relative;width:96px;height:130px}
+@media(prefers-reduced-motion:no-preference){
+.stand .buddy{animation:bud-breathe 3.4s ease-in-out infinite}
+.stand[data-pose=happy] .buddy{animation:bud-hop .6s ease 2}
+.stand[data-pose=thinking] .buddy{animation:bud-think 1.6s ease-in-out infinite}}
+@keyframes bud-breathe{50%{translate:-50% -3px}}
+@keyframes bud-hop{45%{translate:-50% -9px}}
+@keyframes bud-think{0%,100%{rotate:-2deg}50%{rotate:2deg}}
+/* one bar; the boy stands at its start edge and rises above it. The page ends above him */
+@media(max-width:759px){
+body.has-buddy{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+.dock.has-buddy .botbtn .slot{align-self:flex-end;width:84px;height:56px;margin:0}
+.dock.has-buddy .botbtn .stand{width:100%;height:100%}
+.dock.has-buddy .botbtn .buddy{height:114px}
+.dock.has-buddy{align-items:center;gap:8px;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+.dock.has-buddy .botbtn{order:1;flex:1 1 0}
+.dock.has-buddy .btn.line{order:2;flex:0 0 auto}
+.dock.has-buddy .wa{order:3;flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0!important;gap:0;border-radius:50%;display:grid;place-items:center}
+.dock.has-buddy .wa>:not(.glyph){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dock.has-buddy .wa .glyph{inline-size:28px;block-size:28px;margin:0}}
+@media(max-width:360px){.dock.has-buddy .botbtn small{display:none}.dock.has-buddy{gap:6px}.dock.has-buddy .botbtn .slot{width:66px}.dock.has-buddy .botbtn .buddy{height:98px}}
+.bot header .who{flex:1;min-width:0;display:flex;flex-direction:column;margin-inline-start:10px;line-height:1.35}
+.bot header .who small{padding:0}
+dialog.bot{margin:auto auto 0;width:min(100vw,440px);height:fit-content;min-height:40dvh;max-height:70dvh;max-width:100vw;border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);padding:0}
+dialog.bot[open]{display:flex;flex-direction:column}
+dialog.bot::backdrop{background:rgba(0,0,0,.35)}
+.bot header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.bot .log{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.bot .log p{max-width:86%;padding:8px 12px;border-radius:14px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;align-self:flex-start}
+.bot .log p.me{align-self:flex-end;background:var(--acc);color:var(--on)}
+.bot .chips{display:flex;flex-wrap:wrap;gap:6px}
+.bot .x,.bot .chips button,.bot nav a{min-height:44px;padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.bot nav{display:flex;gap:8px;padding:6px 14px}
+.bot form{display:flex;gap:8px;padding:6px 14px}
+.bot form input{flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit;font-size:16px}
+.bot small{padding:0 14px calc(8px + env(safe-area-inset-bottom));color:var(--muted);font-size:11px;line-height:1.5}
+.olist{display:grid;gap:10px;margin:14px 0;list-style:none}
+.olist li{background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:14px;padding:12px 14px}
+.olist b{display:block}
+@media(max-width:759px){.dock .btn{font-size:13px!important;padding-inline:9px!important}.dock .wa-link{gap:5px}}
+.adm a.mini{display:inline-flex;align-items:center;text-decoration:none}
+h1[data-h2]{font-size:clamp(26px,7vw,40px);margin:8px 0 22px}
+section:not(.hero)>h1[data-h2]{margin-top:11px;margin-bottom:14px;text-wrap:balance}
+html[lang=ar] h1[data-h2]{line-height:1.65}
+@media(max-width:360px){h1[data-h2]{font-size:24px}}
+
+.tabs{flex-wrap:wrap}.tabs button{flex:1 1 28%}
+.box.edited{border-color:var(--acc)}
+.adm input[type=color]{min-height:46px;padding:4px}
+.adm details summary{min-height:40px;cursor:pointer}
+/* compact chat: the page stays visible above it */
+.bot header{padding:6px 14px}
+.bot nav{padding:2px 14px}.bot nav a{min-height:34px;font-size:13px}
+.bot form{padding:4px 14px}
+@media(max-width:759px){html .dock.has-buddy{background:var(--card)}html[data-theme=cream] .dock.has-buddy{background:#fffdf9}}
+@media(max-width:360px){.dock.has-buddy .botbtn{gap:5px}.dock.has-buddy .botbtn .lbl b{white-space:normal;font-size:12px;line-height:1.2}.dock.has-buddy .btn.line{font-size:11px!important;max-width:96px;padding-inline:8px!important}}
+dialog.bot.kb{min-height:0}.bot.kb nav,.bot.kb>small{display:none}
+/* small sheet that grows with the talk; the boy moves from the bar to stand on top of it, as its host */
+.bot>*{flex-shrink:0}.bot>.log{flex-shrink:1}
+.bot header{padding:4px 12px}
+.bot .who b{font-size:14px}.bot header .x{min-height:36px;font-size:13px}
+.bot .log{padding:8px 12px;gap:6px}.bot .log p{font-size:14px;padding:6px 11px;line-height:1.6}
+.bot .chips button{min-height:36px;font-size:13px;padding:2px 11px}.bot nav a{min-height:32px}.bot form input,.bot .go{min-height:42px}
+.bot>small{padding:0 14px calc(5px + env(safe-area-inset-bottom));font-size:10px}
+dialog.bot{overflow:visible}
+/* in the chat: on top of the window, feet in the header, moving while it is open */
+.bot .stand{position:absolute;left:calc(50% - 48px);width:96px;height:140px;bottom:calc(100% - 34px);z-index:2;pointer-events:none}
+@media(max-width:359px){.bot .stand{bottom:calc(100% - 8px);height:118px}}
+@media(prefers-reduced-motion:no-preference){
+.bot .stand .buddy{animation:bud-host 4.8s ease-in-out .6s infinite}
+.bot .stand[data-pose=happy] .buddy{animation:bud-hop .6s ease 3}
+.bot .stand[data-pose=thinking] .buddy{animation:bud-think 1.1s ease-in-out infinite}}
+@keyframes bud-host{0%,100%{rotate:0deg;translate:-50% 0}10%{rotate:-4deg}18%{rotate:4deg}26%{rotate:-3deg}34%{rotate:0deg}50%{translate:-50% -4px}66%{translate:-50% 0;scale:1 1}72%{scale:1.04 .95}80%{translate:-50% -14px;scale:.97 1.04}88%{translate:-50% 0;scale:1.03 .97}94%{scale:1 1}}
+.bot .who{margin-inline-start:0!important}
+.bot.kb .stand{display:none}
+
+/* tricks: the trick layers sit exactly over the drawing */
+.stand .fx{position:absolute;left:50%;bottom:0;translate:-50% 0;pointer-events:none;transform-origin:50% 100%}
+.stand .fx img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.stand .fx .hand{transform-origin:24% 38.5%}
+.stand .fx .swirl{position:absolute;left:-15%;top:0;width:130%;height:100%;overflow:visible;fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round}
+.stand .fx .swirl ellipse{vector-effect:non-scaling-stroke}
+.stand .fx .bird{position:absolute;left:calc(50% - 11px);top:-8px;width:22px;height:17px;overflow:visible}
+.bird .b{fill:#3d9bd6}.bird .w{fill:#1f6fa8;transform-origin:12px 13px}.bird .t{fill:#1f6fa8}.bird .e{fill:#10222f}
+.stand[data-trick] .buddy{animation:none!important}
+
+canvas.act{position:fixed;left:0;top:0;z-index:1000;pointer-events:none}
+
+/* companies and institutions */
+.row input[type=search]{flex:1;min-width:180px}
+.order details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc2)}
+.olog{border-inline-start:3px solid var(--line);padding-inline-start:10px;margin:0 0 10px}
+.olog.out{border-color:var(--acc)}
+.olog p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.receipt{background:var(--card);border:2px solid var(--acc);border-radius:18px;padding:16px;margin:12px 0}
+.receipt b{display:block;font-size:24px;letter-spacing:1px}

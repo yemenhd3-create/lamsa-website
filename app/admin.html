@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>لوحة لمسة</title><meta name="theme-color" content="#f5efe6"><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/panel.css"></head>
+<body class="adm">
+<header class="ahead"><img src="/media/logo-light.webp" alt="لمسة" width="105" height="46"><b>لوحة المدير</b><button id="logout" type="button" class="mini" hidden>خروج</button></header>
+<main class="awrap">
+<p id="msg" role="status"></p>
+<form id="auth" class="box" hidden><h2 id="authT">دخول المدير</h2><p id="authHint"></p>
+<input type="text" name="username" value="marwan" autocomplete="username" hidden>
+<label>كلمة السر<input id="pw" type="password" autocomplete="current-password" required minlength="10"></label>
+<label id="pw2wrap" hidden>أعد كتابتها<input id="pw2" type="password" autocomplete="new-password"></label>
+<label id="codewrap" hidden>رمز الإعداد<input id="code" type="password" autocomplete="off"></label>
+<button class="go" id="authGo">دخول</button></form>
+<div id="panel" hidden>
+<nav class="tabs"><button type="button" data-t="orders" aria-pressed="true">الطلبات</button><button type="button" data-t="orgs" aria-pressed="false">المؤسسات</button><button type="button" data-t="works" aria-pressed="false">الأعمال</button><button type="button" data-t="texts" aria-pressed="false">النصوص</button><button type="button" data-t="plans" aria-pressed="false">الباقات والدفع</button><button type="button" data-t="cust" aria-pressed="false">العملاء</button><button type="button" data-t="set" aria-pressed="false">الإعدادات</button></nav>
+<section id="t-orders"><div id="stats" class="stats"></div>
+<div class="row"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="doing">قيد العمل</option><option value="done">منجز</option><option value="cancel">ملغي</option></select><button type="button" id="reload" class="mini">تحديث</button><button type="button" id="csv" class="mini">تنزيل CSV</button></div>
+<div id="orders"></div></section>
+<section id="t-orgs" hidden>
+<p class="meta">للشركات والمؤسسات: من راسلنا من الموقع، ومن نراسله. اللوحة تسجّل فقط، ولا ترسل أي رسالة بنفسها.</p>
+<div id="oStats" class="stats"></div><p id="oBy" class="meta"></p>
+<div class="row"><select id="oStatus"></select><select id="oCountry"></select><input id="oFind" type="search" placeholder="ابحث بالاسم أو البريد أو الرقم"></div>
+<div class="row"><button type="button" id="oAdd" class="go">أضف جهة</button><button type="button" id="oReload" class="mini">تحديث</button><button type="button" id="oCsv" class="mini">تنزيل CSV</button></div>
+<div id="oNew"></div><div id="oList"></div>
+<div class="row"><button type="button" id="oPrev" class="mini">السابق</button><span id="oPage" class="meta"></span><button type="button" id="oNext" class="mini">التالي</button></div></section>
+<section id="t-works" hidden>
+<form id="addWork" class="box"><h3>أضف عملاً من يوتيوب</h3>
+<label>رابط الفيديو<input name="url" type="url" required dir="ltr"></label>
+<label>اسم المحل<input name="name" required maxlength="60"></label>
+<label>وصف قصير<input name="label" maxlength="60" placeholder="محل ملابس · حملة سابقة"></label>
+<label>التصنيف<select name="cat"><option value="clothes">ملابس</option><option value="food">مطاعم وحلويات</option><option value="other">مجالات أخرى</option></select></label>
+<button class="go">أضف للموقع</button></form>
+<div id="works" class="wlist"></div>
+<form id="addAudio" class="box"><h3>الأصوات (قسم «اسمع» في صفحة أعمالنا)</h3><p class="meta">ارفع، أو غيّر الملف، أو أخفِ، أو احذف. يفضّل MP3 أو M4A حتى 1 ميجابايت (دقيقة تقريباً)، وحتى 8 أصوات.</p>
+<label>اسم الصوت<input name="title" required maxlength="60"></label><label>الملف<input name="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" required></label><label class="chk"><input type="checkbox" name="ai"> صوت مولّد بالذكاء الاصطناعي (يظهر التنبيه للزوار)</label><button class="go">أضف الصوت</button><p class="meta" id="auMsg" role="status"></p></form>
+<div id="audioList"></div></section>
+<section id="t-texts" hidden>
+<div class="box"><h3>نصوص الموقع</h3><p>اختر اللغة والصفحة، عدّل النص ثم احفظ. «الأصلي» يرجعه كما كان.</p><div class="grid"><label>اللغة<select id="tLang"><option value="ar">العربية</option><option value="en">English</option><option value="zh">中文</option><option value="tr">Türkçe</option><option value="es">Español</option></select></label><label>الصفحة<select id="tPage"></select></label></div><label>ابحث عن جملة<input id="tFind" type="search"></label></div>
+<div id="tList"></div></section>
+<section id="t-plans" hidden>
+<p class="box">لا يظهر رابط «الباقات» للزوار إلا بعد إضافة باقة أو طريقة دفع ظاهرة. لا يوجد دفع إلكتروني في الموقع.</p>
+<form id="planF" class="box"><h3>باقة</h3><input type="hidden" name="id"><label>اسم الباقة<input name="name_ar" required maxlength="60"></label><label>ماذا تشمل (سطر لكل ميزة)<textarea name="features_ar" rows="4" maxlength="600"></textarea></label>
+<div class="grid"><label>السعر<input name="price" maxlength="20" inputmode="decimal"></label><label>العملة<select name="currency"><option value="YER">ريال يمني</option><option value="SAR">ريال سعودي</option><option value="USD">دولار</option></select></label></div>
+<label class="chk"><input type="checkbox" name="show"> أظهر السعر للزوار</label><label class="chk"><input type="checkbox" name="visible" checked> أظهر الباقة في الموقع</label><details><summary>English (اختياري)</summary><label>اسم الباقة<input name="name_en" maxlength="60" dir="auto"></label><label>ماذا تشمل<textarea name="features_en" rows="3" maxlength="600" dir="auto"></textarea></label></details><details><summary>中文 (اختياري)</summary><label>اسم الباقة<input name="name_zh" maxlength="60" dir="auto"></label><label>ماذا تشمل<textarea name="features_zh" rows="3" maxlength="600" dir="auto"></textarea></label></details><details><summary>Türkçe (اختياري)</summary><label>اسم الباقة<input name="name_tr" maxlength="60" dir="auto"></label><label>ماذا تشمل<textarea name="features_tr" rows="3" maxlength="600" dir="auto"></textarea></label></details><details><summary>Español (اختياري)</summary><label>اسم الباقة<input name="name_es" maxlength="60" dir="auto"></label><label>ماذا تشمل<textarea name="features_es" rows="3" maxlength="600" dir="auto"></textarea></label></details><div class="row"><button class="go">حفظ الباقة</button><button type="reset" class="mini">باقة جديدة</button></div></form>
+<div id="planList"></div>
+<form id="payF" class="box"><h3>طريقة دفع</h3><input type="hidden" name="id"><p class="meta">ما تكتبه هنا يراه كل من يفتح الموقع عند تفعيل «أظهرها».</p><label>الطريقة أو اسم المحفظة/البنك<input name="method" required maxlength="60"></label><label>اسم صاحب الحساب<input name="holder" maxlength="80"></label><label>رقم الحساب<input name="number" maxlength="60" dir="ltr"></label><label>ملاحظة<input name="note" maxlength="200"></label>
+<label class="chk"><input type="checkbox" name="visible"> أظهرها في الموقع</label><div class="row"><button class="go">حفظ طريقة الدفع</button><button type="reset" class="mini">طريقة جديدة</button></div></form>
+<div id="payList"></div></section>
+<section id="t-cust" hidden><div class="box"><h3>حسابات العملاء</h3><p class="meta">رقم العميل غير موثّق برسالة، فتأكد منه قبل تغيير كلمة سره.</p><label class="chk"><input type="checkbox" id="signup"> التسجيل مفتوح للزوار</label></div><div id="custList"></div></section>
+<section id="t-set" hidden>
+<form id="themeF" class="box"><h3>شكل الموقع</h3><p>نفس التصميم والترتيب بنمطين من الألوان. الحفظ يغيّره لكل الزوار.</p>
+<label class="chk"><input type="radio" name="theme" value="cream"> البيج والذهبي (الأساسي)</label>
+<label class="chk"><input type="radio" name="theme" value="dark"> الداكن</label>
+<div class="row"><a class="mini" href="/?theme=dark" target="_blank">معاينة الداكن</a><a class="mini" href="/?theme=cream" target="_blank">معاينة البيج</a></div>
+<button class="go">حفظ الشكل</button></form>
+<form id="colorF" class="box"><h3>ألوان الموقع</h3><label>النمط الذي تعدّله<select name="theme"><option value="cream">البيج والذهبي</option><option value="dark">الداكن</option></select></label><div class="grid"><label>الخلفية<input type="color" name="bg"></label><label>البطاقات<input type="color" name="card"></label><label>النص<input type="color" name="ink"></label><label>اللون المميز<input type="color" name="acc"></label><label>الأزرار<input type="color" name="btn"></label></div><p id="contrast" class="meta"></p><div class="row"><button class="go">حفظ الألوان</button><button type="button" class="mini" id="colorReset">ارجع للألوان الأصلية</button></div></form>
+<div class="box"><h3>البنر الرئيسي (أول الصفحة)</h3><p class="meta">أضف صور عروضك وجديدك. تظهر بعد العبارة الرئيسية وتتبدل تلقائياً. أفضل مقاس 4:3 (مثل 1200×900)، وحتى 6 صور.</p><label>الصورة<input type="file" id="bnFile" accept="image/*"></label><label>رابط عند الضغط (اختياري، يبدأ بـ https://)<input id="bnLink" maxlength="300" dir="ltr"></label><button type="button" class="go" id="bnAdd">أضف البنر</button><p id="bnMsg" role="status"></p><div id="bnList"></div></div>
+<form id="socialF" class="box"><h3>حسابات التواصل (أسفل الموقع)</h3><p class="meta">الأيقونة تعمل حين تضع رابطها. فيسبوك ويوتيوب يعملون من الآن.</p><label>انستجرام<input name="instagram" type="url" maxlength="200" dir="ltr" placeholder="https://instagram.com/..."></label><label>إكس X<input name="x" type="url" maxlength="200" dir="ltr" placeholder="https://x.com/..."></label><label>تيك توك<input name="tiktok" type="url" maxlength="200" dir="ltr" placeholder="https://tiktok.com/@..."></label><label>البريد الإلكتروني<input name="email" type="email" maxlength="200" dir="ltr" placeholder="name@example.com"></label><label>فيسبوك (اتركه فارغاً للحالي)<input name="facebook" type="url" maxlength="200" dir="ltr" placeholder="https://facebook.com/..."></label><label>يوتيوب (اتركه فارغاً للحالي)<input name="youtube" type="url" maxlength="200" dir="ltr" placeholder="https://youtube.com/@..."></label><button class="go">حفظ الروابط</button><p id="socialMsg" role="status"></p></form>
+<form id="noticeF" class="box"><h3>شريط الإعلان أعلى الموقع</h3><label>النص (اتركه فارغاً لإخفائه)<input name="notice" maxlength="200"></label><button class="go">حفظ</button></form>
+<div class="box"><h3>إشعار الطلبات الجديدة</h3><p id="pushState"></p><button type="button" class="go" id="pushOn">فعّل الإشعارات على هذا الجهاز</button><button type="button" class="mini" id="pushTest">أرسل إشعاراً تجريبياً</button></div>
+<form id="botF" class="box"><h3>المساعد الذكي</h3><label class="chk"><input type="checkbox" name="on"> يظهر للزوار</label><label>معلومات يعرفها المساعد (أسعار، أوقات العمل، عروض). يقولها للزوار كما هي.<textarea name="info" rows="5" maxlength="1500"></textarea></label><button class="go">حفظ</button></form>
+<form id="passF" class="box"><h3>تغيير كلمة السر</h3><input type="text" name="username" value="marwan" autocomplete="username" hidden><label>الحالية<input name="current" type="password" autocomplete="current-password" required></label><label>الجديدة (10 أحرف على الأقل)<input name="next" type="password" autocomplete="new-password" required minlength="10"></label><button class="go">غيّر</button></form>
+</section>
+</div>
+</main><script src="/admin.js"></script><script src="/crm.js"></script></body></html>

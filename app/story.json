@@ -1,0 +1,132 @@
+{
+ "ar": {
+  "kick": "سرد بصري تفاعلي",
+  "title": "هكذا تولد حملتك خطوة بخطوة",
+  "steps": [
+   [
+    "الدراسة",
+    "نفهم بضاعتك وزبونك قبل أي خطوة."
+   ],
+   [
+    "الخطة",
+    "نكتب لك خطة تناسب بضاعتك ووقتك."
+   ],
+   [
+    "التصميم",
+    "تصميم وفيديو وصوت يخدم الخطة."
+   ],
+   [
+    "النشر",
+    "لا يُنشر شيء قبل موافقتك."
+   ],
+   [
+    "الحشد",
+    "نتابع الخطة حتى صناعة الحشد حول إعلانك، دون وعود بالمبيعات."
+   ]
+  ]
+ },
+ "en": {
+  "kick": "Scroll Storytelling",
+  "title": "How your campaign comes alive",
+  "steps": [
+   [
+    "Research",
+    "We understand your product and customer first."
+   ],
+   [
+    "Plan",
+    "We write a plan that fits your product and timing."
+   ],
+   [
+    "Design",
+    "Design, video and audio that serve the plan."
+   ],
+   [
+    "Publish",
+    "Nothing goes out without your approval."
+   ],
+   [
+    "Crowd",
+    "We follow the plan through to building a crowd around your ad, with no sales promise."
+   ]
+  ]
+ },
+ "zh": {
+  "kick": "互动视觉叙事",
+  "title": "见证一场营销战役如何诞生",
+  "steps": [
+   [
+    "调研",
+    "先了解您的产品和顾客。"
+   ],
+   [
+    "策划",
+    "根据您的产品和时机制定方案。"
+   ],
+   [
+    "设计",
+    "服务于方案的设计、视频和音频。"
+   ],
+   [
+    "发布",
+    "未经您同意绝不发布。"
+   ],
+   [
+    "聚客",
+    "持续跟进方案，为您的广告聚集人气，不承诺销量。"
+   ]
+  ]
+ },
+ "tr": {
+  "kick": "Kaydırmalı Hikâye",
+  "title": "Kampanyanız adım adım nasıl doğar?",
+  "steps": [
+   [
+    "Araştırma",
+    "Önce ürününüzü ve müşterinizi anlarız."
+   ],
+   [
+    "Plan",
+    "Ürününüze ve zamanınıza uygun bir plan yazarız."
+   ],
+   [
+    "Tasarım",
+    "Plana hizmet eden tasarım, video ve ses."
+   ],
+   [
+    "Yayın",
+    "Onayınız olmadan hiçbir şey yayınlanmaz."
+   ],
+   [
+    "Kalabalık",
+    "Reklamınızın çevresinde kalabalık oluşana kadar planı takip ederiz; satış vaadi yoktur."
+   ]
+  ]
+ },
+ "es": {
+  "kick": "Narrativa Visual",
+  "title": "Así nace tu campaña paso a paso",
+  "steps": [
+   [
+    "Estudio",
+    "Primero entendemos su producto y su cliente."
+   ],
+   [
+    "Plan",
+    "Escribimos un plan a la medida de su producto y momento."
+   ],
+   [
+    "Diseño",
+    "Diseño, video y audio al servicio del plan."
+   ],
+   [
+    "Publicación",
+    "Nada se publica sin su aprobación."
+   ],
+   [
+    "Afluencia",
+    "Seguimos el plan hasta reunir público en torno a su anuncio, sin prometer ventas."
+   ]
+  ]
+ }
+}

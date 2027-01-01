@@ -85,7 +85,7 @@ const hist=[];let busy=false;const say=(t,me)=>{const p=el('p',me?'me':'',t);p.d
 say(hello);const cw=el('div','chips');for(const c of chips){const k=el('button','',c);k.type='button';k.onclick=()=>ask(c);cw.append(k)}log.append(cw);
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;cw.remove();say(q,true);inp.value='';act('thinking',2);hist.push({role:'user',content:q});const w=say('…');
 try{const offerPath=location.pathname.startsWith('/offer-')?location.pathname:undefined;
-const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang,messages:hist.slice(-6),offerPath})});const j=await r.json();
+const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang,messages:hist.slice(-12),offerPath})});const j=await r.json();
 if(!r.ok)throw j;grow(()=>w.textContent=j.reply);hist.push({role:'assistant',content:j.reply});act('happy',3,3500)}catch(e){grow(()=>w.textContent=(e?.error==='rate'?rate:fail));hist.pop();act('welcome',1,3000)}
 log.scrollTop=log.scrollHeight;busy=false}
 form.onsubmit=e=>{e.preventDefault();ask(inp.value)};// he jumps from where he was to where he now is

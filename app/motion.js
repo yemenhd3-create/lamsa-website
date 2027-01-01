@@ -1,11 +1,4 @@
 (()=>{const still=matchMedia('(prefers-reduced-motion: reduce)').matches,has='IntersectionObserver' in window;
-// bottom form: a WhatsApp message built from what the visitor typed and chose
-const f=document.querySelector('.order2 form');
-if(f){const a=f.querySelector('#waNow');const upd=()=>{const s=f.service,label=s.value?s.options[s.selectedIndex].text:'';
- const picks=[...document.querySelectorAll('.pick [aria-pressed=true]')].map(b=>b.textContent);
- const t=[JSON.parse(f.dataset.msg).hi.split(/[،,，]/)[0],f.elements.name.value,f.business.value,label,...picks,f.details.value].filter(Boolean).join('\n');
- a.href='https://wa.me/967770976559?text='+encodeURIComponent(t)};
- f.addEventListener('input',upd);a.addEventListener('click',upd);upd();}
 // scroll story: the step being read lights up, the others fade, the picture cross-fades
 const story=document.querySelector('.story2');
 if(story&&has){story.classList.add('live');const li=[...story.querySelectorAll('li')],sc=[...story.querySelectorAll('.scene')],n=story.querySelector('.scount em');

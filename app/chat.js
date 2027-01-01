@@ -68,7 +68,7 @@ let cheered=false;addEventListener('scroll',()=>{if(still||cheered||host()!==doc
 if(scrollY>600&&innerHeight+scrollY>=document.documentElement.scrollHeight-260){cheered=true;once('point')}},{passive:true});
 const dg=el('dialog','bot'),head=el('header'),x=el('button','x',close),log=el('div','log'),nav=el('nav'),form=el('form'),inp=el('input'),go=el('button','go',send);
 dg.setAttribute('aria-label',title);x.type='button';const who=el('div','who');who.append(el('b','',title),mood);head.append(who,x);log.setAttribute('aria-live','polite');
-const a1=el('a','',order);a1.href=lang==='ar'?'/order':'/lang/order-'+lang;const a2=el('a','',wa);a2.href='https://wa.me/967770976559';a2.target='_blank';a2.rel='noopener';nav.append(a1,a2);
+const a1=el('a','',order);a1.href=lang==='ar'?'/order':'/lang/order-'+lang;const mailName={ar:'البريد الإلكتروني',en:'Email',zh:'电子邮件',tr:'E-posta',es:'Correo electrónico'}[lang];const a2=el('a','',mailName);a2.href='mailto:lamsa.ads.ye@gmail.com';nav.append(a1,a2);
 inp.maxLength=500;inp.placeholder=ph;inp.setAttribute('aria-label',ph);form.append(inp,go);dg.append(head,log,nav,form,el('small','',note));const quiet=el('div');quiet.setAttribute('data-nosnippet','');quiet.append(dg);document.body.append(b,quiet);
 const dock=document.querySelector('.dock'),wide=matchMedia('(min-width:760px)');
 if(dock){const place=()=>{if(wide.matches){document.body.append(b);dock.classList.remove('has-buddy');document.body.classList.remove('has-buddy')}else{dock.prepend(b);dock.classList.add('has-buddy');document.body.classList.add('has-buddy')}};wide.addEventListener('change',place);place();
@@ -82,7 +82,7 @@ say(hello);const cw=el('div','chips');for(const c of chips){const k=el('button',
 async function ask(q){q=q.trim();if(!q||busy)return;busy=true;cw.remove();say(q,true);inp.value='';act('thinking',2);hist.push({role:'user',content:q});const w=say('…');
 try{const offerPath=location.pathname.startsWith('/offer-')?location.pathname:undefined;
 const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang,messages:hist.slice(-6),offerPath})});const j=await r.json();
-if(!r.ok)throw j;grow(()=>w.textContent=j.reply);hist.push({role:'assistant',content:j.reply});act('happy',3,3500)}catch(e){grow(()=>w.textContent=e?.error==='rate'?rate:fail);hist.pop();act('welcome',1,3000)}
+if(!r.ok)throw j;grow(()=>w.textContent=j.reply);hist.push({role:'assistant',content:j.reply});act('happy',3,3500)}catch(e){grow(()=>w.textContent=(e?.error==='rate'?rate:fail));hist.pop();act('welcome',1,3000)}
 log.scrollTop=log.scrollHeight;busy=false}
 form.onsubmit=e=>{e.preventDefault();ask(inp.value)};// he jumps from where he was to where he now is
 const hop=from=>{const to=pic.getBoundingClientRect();if(still||!from?.height||!to.height)return;const dx=from.left+from.width/2-to.left-to.width/2,dy=from.bottom-to.bottom,k=from.height/to.height;

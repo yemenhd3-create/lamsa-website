@@ -46,8 +46,8 @@ def contact(lang):
       f'<label>{o["svc"]}<select name="service" required>{opts}</select></label>'
       f'<label>{t["det"]}<textarea name="details" rows="4" maxlength="1400"></textarea></label>'
       '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
-      f'<button class="go">{o["send"]}</button><a id="waNow" class="btn line" href="https://wa.me/967770976559" target="_blank" rel="noopener">{o["wa"]}</a></form>'
-      f'<p id="orderOut" role="status"></p><p><a id="orderWa" class="btn wa" target="_blank" rel="noopener" hidden>{o["wa"]}</a></p><p class="fine">{t["keep"]}</p></section>')
+      f'<button class="go">{o["send"]}</button></form>'
+      f'<p id="orderOut" role="status"></p><p class="fine">{t["keep"]}</p></section>')
 def footer(h,lang):
     m=re.search(r'<footer>(.*?)</footer>',h,re.S)
     if not m: return h
@@ -55,9 +55,8 @@ def footer(h,lang):
     logo=re.search(r'<a class="logo".*?</a>',f,re.S)[0]; desc=re.search(r'</a>\s*(<p>.*?</p>)',f,re.S)[1]
     nav=re.search(r'<nav>.*?</nav>',f,re.S)[0]
     where=re.search(r'<p class="where">(.*?)</p>',f,re.S)
-    wa=re.search(r'<a [^>]*href="(https://wa\.me/[^"]*)"[^>]*>(<svg.*?</svg>)',f,re.S)
     srv=''.join(f'<li>{H.escape(x)}</li>' for x in o['S'][:6])
-    pills=(f'<a class="pill2 wa-link" href="{wa[1] if wa else "https://wa.me/967770976559"}" target="_blank" rel="noopener">{wa[2] if wa else ""}<bdi dir="ltr">+967 770 976 559</bdi></a>'
+    pills=(f''
       '<a class="pill2" href="https://www.facebook.com/61552070271795" target="_blank" rel="noopener">Facebook</a>'
       '<a class="pill2" href="https://www.youtube.com/channel/UCCo4e9QV91vd6UV74Gv-HIg" target="_blank" rel="noopener">YouTube</a>')
     new=(f'<footer class="foot2"><div class="fwrap"><div class="fbrand">{logo}{desc}</div>'

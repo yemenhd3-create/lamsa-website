@@ -22,7 +22,7 @@ def T(lang,text,page='services',tag='span',cls=''):
     c=f' class="{cls}"' if cls else ''
     return f'<{tag}{c} data-t="{k}">{H.escape(text,quote=False)}</{tag}>'
 
-def wa(msg): return 'https://wa.me/967770976559?text='+urllib.parse.quote(msg)
+def wa(msg): return '#contact-by-email'
 
 def deck(lang):
     s=S[lang]
@@ -55,7 +55,7 @@ def service_main(lang,slug):
       f'<a class="btn line" href="{url("order",lang)}">{T(lang,s["order"])}</a></div>'
       f'{T(lang,s["others"],tag="h3",cls="sgh")}{grid(lang,slug)}</section>\n')
 
-SOCIAL=[('whatsapp','WhatsApp','https://wa.me/967770976559'),('facebook','Facebook','https://www.facebook.com/61552070271795'),
+SOCIAL=[('facebook','Facebook','https://www.facebook.com/61552070271795'),
         ('instagram','Instagram',''),('x','X',''),('tiktok','TikTok',''),('youtube','YouTube','https://www.youtube.com/channel/UCCo4e9QV91vd6UV74Gv-HIg'),('email','Email','')]
 def footer(h,lang):
     m=re.search(r'<footer class="foot2">.*?</footer>',h,re.S)

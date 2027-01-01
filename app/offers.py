@@ -2,7 +2,7 @@
 from pathlib import Path
 import json, os, re, shutil
 from html import escape as e
-from urllib.parse import quote
+from contact_public import pair
 
 REGIONS = {'yemen','gulf','china','international'}
 EXTRAS = {'ar':['تصميم إضافي','فيديو قصير إضافي','إعلان صوتي إضافي','صفحة إضافية للنشر شهرياً'], 'en':['Extra design','Extra short video','Extra voice ad','Extra page published to, per month']}
@@ -34,7 +34,7 @@ PAYMENT = {
 'china':"50% before the start, 30% when 40% of the month's items are delivered, and 20% when 70% are delivered. Prices are in Chinese yuan (CNY), payable in CNY or the US dollar equivalent on the day of payment. Transfer fees are paid by the client.",
 'international':"50% before the start, 30% when 40% of the month's items are delivered, and 20% when 70% are delivered. Prices are in US dollars. Transfer fees are paid by the client."}
 
-def render(region, d, terms):
+def render(region, d, terms, downloadable=False):
     ar = d['lang']=='ar'
     home = '/' if ar else '/lang/en'
     form = '/companies#request' if ar else '/lang/companies-en#request'
@@ -53,18 +53,19 @@ def render(region, d, terms):
     termtitle = 'شروط التسليم والقبول' if ar else 'Delivery and acceptance terms'
     termhtml = ''.join(f'<details><summary>{i}. {e(t)}</summary><ul>'+''.join(f'<li>{e(p)}</li>' for p in clauses)+'</ul></details>' for i,(t,clauses) in enumerate(terms,1))
     url=f'/offer-{d["key"]}'
+    pdf_link=f'<p><a class="btn line" href="{url}.pdf" download="lamsa-offer-{region}.pdf">{download}</a></p>' if downloadable else ''
     return f'''<!doctype html><html lang="{d['lang']}" dir="{'rtl' if ar else 'ltr'}" data-theme="cream"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet"><meta name="referrer" content="same-origin">
 <meta name="theme-color" content="#f5efe6"><title>{e(d['title'])} | {brand}</title>
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/panel.css"><link rel="stylesheet" href="/offers.css"></head>
 <body class="offer-view"><main class="offer"><div class="offer-head"><a href="{home}"><img width="120" src="/media/logo-dark.webp" alt="{brand}"></a><span>{tagline}</span></div>
-<div class="offer-hero"><h1>{e(d['title'])}</h1><p>{intro}</p><p>{sub}</p><a class="btn" href="{form}">{request}</a></div>
+<div class="offer-hero"><h1>{e(d['title'])}</h1><p>{intro}</p><p>{sub}</p><a class="btn" href="{form}">{request}</a>{pair(d["lang"])}</div>
 <div class="offer-section"><h2>{monthly}</h2><div class="offer-cards">{cards}</div><p class="offer-note">{note}</p></div>
 <div class="offer-section"><h2>{add}</h2><dl class="offer-extras">{extras}</dl></div>
 <div class="offer-section"><h2>{pay}</h2><p>{e(PAYMENT[region])}</p><h2>{work}</h2><ol class="offer-stages">{stages}</ol></div>
-<div class="offer-section"><h2>{termtitle}</h2>{termhtml}<p><a class="btn line" href="{url}.pdf" download="lamsa-offer-{region}.pdf">{download}</a></p></div>
-<footer class="offer-section"><h2>{contact}</h2><p><a dir="ltr" href="mailto:lamsa.ads.ye@gmail.com">lamsa.ads.ye@gmail.com</a> · <a href="https://wa.me/967770976559" rel="noreferrer">WhatsApp <bdi dir="ltr">+967 770 976 559</bdi></a></p></footer></main>
+<div class="offer-section"><h2>{termtitle}</h2>{termhtml}{pdf_link}</div>
+<footer class="offer-section"><h2>{contact}</h2><p><a dir="ltr" href="mailto:lamsa.ads.ye@gmail.com">lamsa.ads.ye@gmail.com</a></p></footer></main>
 <script src="/mascot.js"></script><script src="/chat.js"></script></body></html>'''
 
 def run(out):
@@ -88,8 +89,12 @@ def run(out):
         d['key']=keys[region]
         terms=json.loads((p/f'{region}-terms.json').read_text(encoding='utf-8'))
         assert len(terms)==10 and len(d['tiers'])==3 and len(d['extras'])==4
-        (out/f'offer-{d["key"]}.html').write_text(render(region,d,terms),encoding='utf-8')
-        shutil.copyfile(p/f'{region}.pdf',out/f'offer-{d["key"]}.pdf')
+        for _,clauses in terms:
+            for i,clause in enumerate(clauses):
+                clauses[i]=clause.replace('رسالة بريد أو واتساب','رسالة بريد إلكتروني').replace('an email or WhatsApp message','an email')
+        pdf=p/f'{region}.public.pdf'
+        (out/f'offer-{d["key"]}.html').write_text(render(region,d,terms,pdf.is_file()),encoding='utf-8')
+        if pdf.is_file():shutil.copyfile(pdf,out/f'offer-{d["key"]}.pdf')
         config[region]={**d,'payment':PAYMENT[region]}
     worker.write_text(source.replace('/*__OFFERS__*/{}',json.dumps(config,ensure_ascii=False)),encoding='utf-8')
     shutil.copyfile('app/offers.css',out/'offers.css')

@@ -116,7 +116,7 @@ export function start(){document.documentElement.classList.add("file-embed");
   }
   document.querySelectorAll('.cmp input').forEach(i=>i.addEventListener('input',()=>i.parentNode.style.setProperty('--x',i.value+'%')));
   document.querySelectorAll('.ask:not(.agency-home .ask)').forEach(f=>{
-   const update=()=>{const text=[f.dataset.hello,field(f.dataset.products,value(f,'goods')),field(f.dataset.city,value(f,'city')),value(f,'msg')].filter(Boolean).join('\n');f.querySelector('.send').href=link(f,text);};
+   const update=()=>{const text=[f.dataset.hello,field(f.dataset.products,value(f,'goods')),field(f.dataset.city,value(f,'city')),value(f,'msg')].filter(Boolean).join('\n');const out=f.querySelector('.pick-email');if(out)out.href=link(f,text);};
    f.addEventListener('input',update);update();
   });
   bindMotion();

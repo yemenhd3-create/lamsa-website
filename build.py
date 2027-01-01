@@ -141,3 +141,30 @@ import offers, contact_public
 assert not os.environ.get('REQUIRE_LAMSA_OFFERS') or os.environ.get('LAMSA_OFFERS_DIR'), 'Missing regional offer inputs'
 offers.run(out)
 contact_public.run(out)
+
+# Search results and link previews: each main Arabic and English page gets its own description.
+_DESC={
+ 'work':('نماذج تصميم توضيحية من لمسة تبيّن أسلوبنا في إعلانات المتاجر والمناسبات.','Illustrative Lamsa design samples showing our style for store ads and occasions.'),
+ 'services':('خدمات لمسة: فيديو إعلاني، إعلان صوتي، تصاميم، خطة نشر ونصوص، بناء جمهور، نشر يومي، ومواقع وتطبيقات.','Lamsa services: promo video, voice ads, design, publishing plans and copy, audience building, daily posting, websites and apps.'),
+ 'about':('تعرّف على لمسة، وكالة تسويق محلية برؤية عالمية من التربة بتعز، تخدم عن بُعد.','Meet Lamsa, a local marketing agency with a global vision, based in At Turbah, Taiz, and working remotely.'),
+ 'contact':('تواصل مع لمسة بالبريد الإلكتروني أو نموذج الطلب، وتابع قناتنا.','Contact Lamsa by email or the request form, and follow our channel.'),
+ 'privacy':('سياسة الخصوصية في موقع لمسة: ما نجمعه، ولماذا، وكيف نتعامل معه.','Lamsa website privacy policy: what we collect, why, and how we handle it.'),
+ 'order':('اطلب خدمة من لمسة: أخبرنا بما تبيع وما تحتاج، وتعرف التكلفة قبل أي التزام.','Request a Lamsa service: tell us what you sell and what you need, and know the cost before you commit.'),
+ 'service-video':('فيديو إعلاني قصير لمتجرك ومناسباتك، من صور بضاعتك، مع لمسة.','Short promo videos for your store and occasions, made from your product photos, by Lamsa.'),
+ 'service-voice':('إعلان صوتي قصير يعرّف بمتجرك أو عرضك، للإذاعة وسماعات المحلات، من لمسة.','Short voice ads that introduce your store or offer, for radio and in-store speakers, by Lamsa.'),
+ 'service-design':('تصاميم للمناسبات والأعياد والشعارات والبنرات واللوحات الضوئية من لمسة.','Designs for occasions and holidays, logos, banners and light signs by Lamsa.'),
+ 'service-plan':('خطة نشر بتوقيت مناسب ونصوص تسويقية لصفحات نشاطك من لمسة.','A timed publishing plan and marketing copy for your business pages, by Lamsa.'),
+ 'service-audience':('بناء جمهور لنشاطك على واتساب وفيسبوك وتلجرام ويوتيوب مع لمسة.','Build your business audience on WhatsApp, Facebook, Telegram and YouTube with Lamsa.'),
+ 'service-daily':('نشر يومي وإدارة لصفحات التواصل حتى تبقى صفحاتك حاضرة.','Daily posting and social page management that keeps your pages active.'),
+ 'service-web':('مواقع وصفحات ويب وتطبيقات ومتاجر إلكترونية لنشاطك من لمسة.','Websites, web pages, apps and online stores for your business, by Lamsa.')}
+for _n,(_a,_e) in _DESC.items():
+    for _f,_d in ((_n,_a),(f'lang/{_n}-en',_e)):
+        _p=f'{out}/{_f}.html'; _h=open(_p,encoding='utf-8').read()
+        _h,_c=re.subn(r'(<meta (?:name="description"|property="og:description") content=")[^"]*"(?: data-t="[^"]*")?',lambda m:m[1]+html.escape(_d)+'"',_h); assert _c==2,(_f,_c)
+        open(_p,'w',encoding='utf-8').write(_h)
+for _p in glob.glob(out+'/**/*.html',recursive=True):
+    _h=open(_p,encoding='utf-8').read()
+    _h=_h.replace('<meta property="og:site_name"','<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:site_name"',1)
+    open(_p,'w',encoding='utf-8').write(_h)
+# the tagline beside the logo was 10px on phones
+open(out+'/v11.css','a',encoding='utf-8').write('\n@media(max-width:759px){header .logo span{font-size:12px!important;line-height:1.5}}\n')

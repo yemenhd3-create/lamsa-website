@@ -55,10 +55,12 @@ def render(region, d, terms, downloadable=False):
     termhtml = ''.join(f'<details><summary>{i}. {e(t)}</summary><ul>'+''.join(f'<li>{e(p)}</li>' for p in clauses)+'</ul></details>' for i,(t,clauses) in enumerate(terms,1))
     url=f'/offer-{d["key"]}'
     pdf_link=f'<p><a class="btn line" href="{url}.pdf" download="lamsa-offer-{region}.pdf">{download}</a></p>' if downloadable else ''
+    preview='باقات شهرية من لمسة للمؤسسات والشركات. اطّلع على التفاصيل وتواصل معنا.' if ar else 'Lamsa monthly social media packages for companies. See the details and contact us.'
     return f'''<!doctype html><html lang="{d['lang']}" dir="{'rtl' if ar else 'ltr'}" data-theme="cream"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet"><meta name="referrer" content="same-origin">
 <meta name="theme-color" content="#f5efe6"><title>{e(d['title'])} | {brand}</title>
+<meta name="description" content="{preview}"><meta property="og:type" content="website"><meta property="og:site_name" content="{brand}"><meta property="og:title" content="{e(d['title'])}"><meta property="og:description" content="{preview}"><meta property="og:url" content="https://lamsa-ads.pages.dev{url}"><meta property="og:image" content="https://lamsa-ads.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="/icon.png">
 <link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/panel.css"><link rel="stylesheet" href="/offers.css"></head>
 <body class="offer-view"><main class="offer"><div class="offer-head"><a href="{home}"><img width="120" src="/media/logo-dark.webp" alt="{brand}"></a><span>{tagline}</span></div>
 <div class="offer-hero"><h1>{e(d['title'])}</h1><p>{intro}</p><p>{sub}</p><a class="btn" href="{form}">{request}</a>{pair(d["lang"])}</div>
